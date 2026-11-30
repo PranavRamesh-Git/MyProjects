@@ -1,0 +1,185 @@
+TABLES:
+select * from users;
+
+select * from user_profiles;
+select * from categories;
+select * from locations;
+select * from items;
+select * from item_images;
+select * from password_reset_tokens;
+select * from view_item_details;
+
+
+
+
+#1. USERS
+CREATE TABLE IF NOT EXISTS users (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username        VARCHAR(50)  NOT NULL UNIQUE,
+    email           VARCHAR(255) NOT NULL UNIQUE,
+    password_hash   TEXT         NOT NULL,
+    role            VARCHAR(20)  NOT NULL DEFAULT 'USER',
+    full_name       VARCHAR(255),
+    contact_number  VARCHAR(20)  NOT NULL,
+    account_number  VARCHAR(255),
+    is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
+    last_login      TIMESTAMP,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+#2. USER PROFILES  (one row per user, auto-created by trigger below)
+
+CREATE TABLE IF NOT EXISTS user_profiles (
+    profile_id      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id         BIGINT       NOT NULL UNIQUE
+                    REFERENCES users (id) ON DELETE CASCADE,
+    username        VARCHAR(50),
+    full_name       VARCHAR(100) NOT NULL,
+    email           VARCHAR(255) NOT NULL,
+    contact_number  VARCHAR(20)  NOT NULL
+);
+
+
+
+#3. CATEGORIES  (lookup table: Electronics, Keys, Wallets, ...)
+
+CREATE TABLE IF NOT EXISTS categories (
+    category_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    category_name   VARCHAR(50) NOT NULL UNIQUE,
+    description     TEXT
+);
+
+
+#4. LOCATIONS  (lookup table: Clubhouse, Gym, Block A Lobby, ...)
+
+CREATE TABLE IF NOT EXISTS locations (
+    location_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    location_name   VARCHAR(50) NOT NULL UNIQUE,
+    description     TEXT
+);
+
+
+# 5. ITEMS  (every LOST or FOUND report)
+
+CREATE TABLE IF NOT EXISTS items (
+    item_id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    item_type       VARCHAR(10)  NOT NULL,
+    reporter_id     BIGINT       NOT NULL,
+    owner_id        BIGINT,
+    category_id     BIGINT       NOT NULL,
+    location_id     BIGINT       NOT NULL,
+    title           VARCHAR(100) NOT NULL,
+    description     TEXT         NOT NULL,
+    lost_date       DATE,
+    found_date      DATE,
+    status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    -- Foreign keys
+    CONSTRAINT fk_items_user
+        FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT items_owner_id_fkey
+        FOREIGN KEY (owner_id)    REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_items_category
+        FOREIGN KEY (category_id) REFERENCES categories (category_id),
+    CONSTRAINT fk_items_location
+        FOREIGN KEY (location_id) REFERENCES locations (location_id),
+
+    -- Business rules
+    CONSTRAINT chk_item_type
+        CHECK (item_type IN ('LOST', 'FOUND')),
+    CONSTRAINT chk_item_status
+        CHECK (status IN ('PENDING', 'OPEN', 'MATCHED', 'RETURNED', 'CLOSED')),
+    -- LOST items need lost_date only; FOUND items need found_date only
+    CONSTRAINT chk_item_date CHECK (
+        (item_type = 'LOST'  AND lost_date  IS NOT NULL AND found_date IS NULL)
+     OR (item_type = 'FOUND' AND found_date IS NOT NULL AND lost_date  IS NULL)
+    )
+);
+
+
+# 6. ITEM IMAGES
+
+CREATE TABLE IF NOT EXISTS item_images (
+    image_id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    item_id         BIGINT NOT NULL
+                    REFERENCES items (item_id) ON DELETE CASCADE,
+    image_url       TEXT   NOT NULL,          -- one URL per row
+
+    CONSTRAINT item_images_image_url_key UNIQUE (image_url)
+);
+
+
+#7. ITEM MATCHES 
+
+CREATE TABLE IF NOT EXISTS item_matches (
+    match_id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    item_id         BIGINT      NOT NULL
+                    REFERENCES items (item_id) ON DELETE CASCADE,
+    item_type       VARCHAR(10),
+    lost_user_id    BIGINT      NOT NULL
+                    REFERENCES users (id) ON DELETE CASCADE,
+    found_user_id   BIGINT      NOT NULL
+                    REFERENCES users (id) ON DELETE CASCADE
+);
+
+#8
+CREATE TABLE password_reset_tokens (
+    id BIGSERIAL PRIMARY KEY,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    token_hash CHAR(64) NOT NULL UNIQUE,
+
+    created_at TIMESTAMPTZ NOT NULL
+        DEFAULT NOW(),
+
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+#TRIGGER: auto-create a user_profiles row whenever a user signs up
+
+CREATE OR REPLACE FUNCTION create_user_profile()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO user_profiles (user_id, username, full_name, email, contact_number)
+    VALUES (NEW.id, NEW.username, NEW.full_name, NEW.email, NEW.contact_number);
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER create_profile_after_user_insert
+    AFTER INSERT ON users
+    FOR EACH ROW
+    EXECUTE FUNCTION create_user_profile();
+
+
+#view
+CREATE VIEW view_item_details AS
+SELECT
+    i.*,
+    c.category_name,
+    l.location_name,
+    u.username        AS reporter_username,
+    u.full_name       AS reporter_name,
+    u.contact_number  AS reporter_contact,
+    u.email           AS reporter_email,
+    COALESCE(
+        array_agg(img.image_url ORDER BY img.image_id)
+            FILTER (WHERE img.image_url IS NOT NULL),
+        '{}'
+    ) AS image_url
+FROM items i
+JOIN categories  c   ON c.category_id = i.category_id
+JOIN locations   l   ON l.location_id = i.location_id
+JOIN users       u   ON u.id = i.reporter_id
+LEFT JOIN item_images img ON img.item_id = i.item_id
+GROUP BY i.item_id, c.category_id, l.location_id, u.id;

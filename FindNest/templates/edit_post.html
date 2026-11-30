@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}EDITING POST{% endblock %}
+
+{% block content %}
+<header class="header-dashboard">
+    <div class="ticker">
+        <div class="ticker-content">
+            <span>CONTACT ADMIN DESK FOR MORE INFO </span>
+            <span>Phone no: 9840634672 / 044 - 46453622 </span>
+            <span>Email : admin532@gmail.com</span>
+        </div>
+    </div>
+    <h1>Community Lost & Found Portal</h1>
+</header>
+<main>
+        <section id="report">
+        <h2>EDITING REPORT  ITEMS</h2>
+        <form action="{{ url_for('edit_post') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="item_id" value="{{ post.item_id }}">
+            <div class="form">
+            <div class="basic_info">
+                <div class="basic-field">
+                    <label for="item_type">Select type of report</label>
+                    <select name="item_type" id="item_type" required>
+                        <option value="LOST" {% if post.item_type == "LOST" %} selected {% endif %}>LOST</option>
+                        <option value="FOUND" {% if post.item_type == "FOUND" %} selected {% endif %}>FOUND</option>
+                    </select>
+                </div>
+                <div class="basic-field">
+                    <label for="Category">Category of missing/found item</label>
+                    <select name="category_id"  required>
+                        <option value=1 {% if post.category_id == 1 %} selected {% endif %}>Pet -> Lost or found animals — dogs, cats, and other pets</option>
+                        <option value=2 {% if post.category_id == 2 %} selected {% endif %}>Keys -> House, car, or office keys, with or without a keyring</option>
+                        <option value=3 {% if post.category_id == 3 %} selected {% endif %}>Bag / Backpack Backpacks, handbags, duffel bags, and similar carried items</option>
+                        <option value=4 {% if post.category_id == 4 %} selected {% endif %}>Wallet / ID -> Wallets, purses, ID cards, and personal documents</option>
+                        <option value=5 {% if post.category_id == 5 %} selected {% endif %}>Electronics -> Phones, laptops, earbuds, chargers, and other devices"</option>
+                        <option value=6 {% if post.category_id == 6 %} selected {% endif %}>Clothing -> Jackets, hats, scarves, and other apparel"</option>
+                        <option value=7 {% if post.category_id == 7 %} selected {% endif %}>Jewelry ->  Rings, necklaces, watches, and other accessories</option>
+                        <option value=8 {% if post.category_id == 8 %} selected {% endif %}>Other -> Anything that doesn't fit the categories above"</option>                                                                      
+                    </select>                  
+
+                    <label for="Location">Location last seen or found</label>
+                    <select name="location_id" required>
+                        <option value=1 {% if post.location_id == 1 %} selected {% endif %}>Main Gate / Security -> Entrance gate and security cabin</option>
+                        <option value=2 {% if post.location_id == 2 %} selected {% endif %}>Clubhouse -> Indoor clubhouse and community lounge area</option>
+                        <option value=3 {% if post.location_id == 3 %} selected {% endif %}>Swimming Pool -> Pool deck and surrounding seating area</option>
+                        <option value=4 {% if post.location_id == 4 %} selected {% endif %}>Gym / Fitness Center -> Indoor gym and fitness equipment area</option>
+                        <option value=5 {% if post.location_id == 5 %} selected {% endif %}>Children's Play Area -> Outdoor playground and kids' zone</option>
+                        <option value=6 {% if post.location_id == 6 %} selected {% endif %}>Garden / Park -> Landscaped garden, lawns, and walking paths</option>
+                        <option value=7 {% if post.location_id == 7 %} selected {% endif %}>Community Hall -> Multipurpose hall used for events and gatherings</option>
+                        <option value=8 {% if post.location_id == 8 %} selected {% endif %}>Parking - Basement -> Underground/basement parking levels</option>
+                        <option value=9 {% if post.location_id == 9 %} selected {% endif %}>Parking - Open/Visitor -> Open-air and visitor parking area</option>
+                        <option value=10 {% if post.location_id == 10 %} selected {% endif %}>Lobby / Elevator Area -> Tower lobby, elevator bank, and waiting area</option>
+                        <option value=11 {% if post.location_id == 11 %} selected {% endif %}>Mailroom -> Resident mailboxes and parcel pickup area</option>
+                        <option value=12 {% if post.location_id == 12 %} selected {% endif %}>Walking / Jogging Track -> Outdoor track around the community perimeter</option>
+                        <option value=13 {% if post.location_id == 13 %} selected {% endif %}>Sports Court -> Tennis, basketball, or badminton court</option>
+                        <option value=14 {% if post.location_id == 14 %} selected {% endif %}>Laundry Room -> Shared laundry facility</option>
+                        <option value=15 {% if post.location_id == 15 %} selected {% endif %}>Block A -> Residential tower/block A common areas</option>
+                        <option value=16 {% if post.location_id == 16 %} selected {% endif %}>Block B -> Residential tower/block B common areas</option>
+                        <option value=17 {% if post.location_id == 17 %} selected {% endif %}>Other -> Anywhere not covered by the categories above</option>                                                                                                
+                    </select>           
+                </div>
+
+
+                <div class="basic-field">
+                    <label for="event_date">Last seen / Found</label>
+                    {% if post.item_type  == 'LOST' %}
+                        <input type="date" id="event_date" name="event_date" value="{{ post.lost_date }}" required>
+                    {% else %}
+                    <input type="date" id="event_date" name="event_date" value="{{ post.found_date }}" required>                            
+                    {% endif %}
+                </div>
+
+            </div>
+            <div class="detail-info">
+
+                <div class="d-info">
+                    <label for="title">Report title</label>
+                    <input type="text" id="title" name="title" value="{{ post.title }}">
+                </div>
+
+                <div class="d-info">
+                    <label for="description">Description</label>
+
+                    <textarea id="description" name="description" placeholder="Describe the item" required>{{ post.description }}</textarea>
+                </div>
+
+                <div class="d-info">
+                    <label for="images">Current Images</label>
+                    {% for image in post.image_url %}
+                        <img src ="{{ url_for('static',filename=image)}}">
+                        <label>
+                            <input type="checkbox" name="remove_images" value="{{image}}">REMOVE IMAGES
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <div class="d-info">
+                    <label for="images">Upload New Images (Max 2)</label>
+                    <input type="file" id="images" name="new_images" accept="image/*" multiple>
+                </div>
+            </div> 
+            <div class="report-btn">
+                <button type="submit" class="btn">SAVE CHANGES</button>
+            </div>                   
+        </form>
+    </section>
+
+</main>
+
+{% endblock %}

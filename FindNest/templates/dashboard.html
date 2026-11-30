@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+
+{% block title %} {% endblock %}
+
+{% block content %}
+<header class="header-dashboard">
+    <div class="ticker">
+        <div class="ticker-content">
+            <span>CONTACT ADMIN DESK FOR MORE INFO </span>
+            <span>Phone no: 9840876509 / 044 - 424488450</span>
+            <span>Email : admincommunity532@gmail.com</span>
+        </div>
+    </div>
+    {% if role == 'ADMIN' %}
+        <h1>Community Lost & Found Portal | ADMIN EDITION </h1>
+    {% else %}
+        <h1>Community Lost & Found Portal</h1>
+    {% endif %}    
+    <nav class="nav-dashboard">
+        <a href="{{ url_for('dashboard', section_name='lost-found') }}">
+            Lost&Found
+        </a>
+
+
+        <a href="{{ url_for('dashboard', section_name='report') }}">
+            Report
+        </a>
+
+        <a href="{{ url_for('dashboard', section_name='MyProfile') }}">
+            MyProfile
+        </a>
+
+        <a href="{{ url_for('dashboard', section_name='members') }}">
+            Members
+        </a>
+
+        {% if role == 'ADMIN' %}
+            <a href="{{ url_for('dashboard', section_name='approve') }}">
+                Approve
+            </a>          
+        {% endif %}
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+    </nav>
+</header>
+
+
+<main>
+    <section id="lost-found"   class="page-section {% if section_name == 'lost-found' %}active{% endif %}">
+        <h2>LOST AND FOUND</h2>
+        <div class="post-filters">
+            <div class="search_bar">
+                <input type="text" id="post-search" placeholder="Search....." name="search">
+            </div>
+            <div class="filters">
+                <div>
+                    <select name="item_type" id="item_type-filter">
+                        <option value="">ALL</option>
+                        <option value="LOST">LOST</option>
+                        <option value="FOUND">FOUND</option>
+                    </select>
+                </div> 
+                <div>           
+                    <select id="status-filter" name="Status">
+                        <option value="">All Status</option>
+                        <option value="OPEN">Open</option>
+                        <option value="MATCHED">Matched</option>                
+                    </select>
+                </div>
+                <div>
+                    <select id="location-filter" name="Location">
+                        <option value="">ALL LOCATIONS</option>
+                        <option value=1>Main Gate / Security -> Entrance gate and security cabin</option>
+                        <option value=2>Clubhouse -> Indoor clubhouse and community lounge area</option>
+                        <option value=3>Swimming Pool -> Pool deck and surrounding seating area</option>
+                        <option value=4>Gym / Fitness Center -> Indoor gym and fitness equipment area</option>
+                        <option value=5>Children's Play Area -> Outdoor playground and kids' zone</option>
+                        <option value=6>Garden / Park -> Landscaped garden, lawns, and walking paths</option>
+                        <option value=7>Community Hall -> Multipurpose hall used for events and gatherings</option>
+                        <option value=8>Parking - Basement -> Underground/basement parking levels</option>
+                        <option value=9>Parking - Open/Visitor -> Open-air and visitor parking area</option>
+                        <option value=10>Lobby / Elevator Area -> Tower lobby, elevator bank, and waiting area</option>
+                        <option value=11>Mailroom -> Resident mailboxes and parcel pickup area</option>
+                        <option value=12>Walking / Jogging Track -> Outdoor track around the community perimeter</option>
+                        <option value=13>Sports Court -> Tennis, basketball, or badminton court</option>
+                        <option value=14>Laundry Room -> Shared laundry facility</option>
+                        <option value=15>Block A -> Residential tower/block A common areas</option>
+                        <option value=16>Block B -> Residential tower/block B common areas</option>
+                        <option value=17>Other -> Anywhere not covered by the categories above</option> 
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <button type="button" id="apply-filters">SEARCH</button>
+                    <button type="button" id="clear-filters">CLEAR</button>
+                </div>            
+            </div>
+        </div>
+        <div class="posts-container" id="posts-container">
+            {% for post in posts %}
+            <article class="post">
+                <div class="title"><h3> {{ post.item_type }} - {{ post.title }}</h3></div>
+                <div  class="img">
+                    {% for url in post.image_url %}
+                    <img src="{{ url_for('static', filename='/' ~ url) }}" alt="Picture of {{ post.title }}">
+                    {% endfor %}
+                </div>               
+                <div class="info">
+                    <p>Location : {{ post.location_name }}</p>
+                    <p>Category : {{ post.category_name }}</p>
+                    {% if post.item_type  == 'LOST' %}
+                        <p>OWNER : {{ post.reporter_name}}</p>
+                        <p>Lost Date : {{ post.lost_date}}</p>
+                    {% else %}
+                        <p>REPORTED BY : {{ post.reporter_name }}</p>
+                        <p>Found Date : {{ post.found_date}}</p>
+                    {% endif %} 
+                    <p>Status : {{ post.status}}</p>                                            
+                </div>
+                <div>
+                    <p class="description">{{ post.description }}</p>
+                </div>
+            </article>
+            {% endfor %}
+
+        </div>
+        <div class="load-more-container">
+            <button type="button" id="load-more-posts">LOAD MORE</button>
+        </div>
+
+    </section>
+
+     <section id="report"  class="page-section {% if section_name == 'report' %}active{% endif %}">
+        <h2>REPORT  ITEMS</h2>
+        <form action="{{ url_for('report_items') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form">
+            <div class="basic_info">
+
+                <div class="basic-field">
+                    <label for="item_type">Select type of report</label>
+
+                    <select name="item_type" id="item_type" required>
+                        <option value="" selected disabled>Select type</option>
+                        <option value="LOST">LOST</option>
+                        <option value="FOUND">FOUND</option>
+                    </select>
+                </div>
+
+
+                <div class="basic-field">
+                    <label for="Category">Category of missing/found item</label>
+                    <select name="category_id"  required>
+                        <option value="" selected disabled>SELECT CATEGORY</option>
+                        <option value=1>Pet -> Lost or found animals — dogs, cats, and other pets</option>
+                        <option value=2>Keys -> House, car, or office keys, with or without a keyring</option>
+                        <option value=3>Bag / Backpack Backpacks, handbags, duffel bags, and similar carried items</option>
+                        <option value=4>Wallet / ID -> Wallets, purses, ID cards, and personal documents</option>
+                        <option value=5>Electronics -> Phones, laptops, earbuds, chargers, and other devices"</option>
+                        <option value=6>Clothing -> Jackets, hats, scarves, and other apparel"</option>
+                        <option value=7>Jewelry ->  Rings, necklaces, watches, and other accessories</option>
+                        <option value=8>Other -> Anything that doesn't fit the categories above"</option>                                                                      
+                    </select>                  
+
+                    <label for="Location">Location last seen or found</label>
+                    <select name="location_id" required>
+                        <option value="" selected disabled>SELECT LOCATION</option>
+                        <option value=1>Main Gate / Security -> Entrance gate and security cabin</option>
+                        <option value=2>Clubhouse -> Indoor clubhouse and community lounge area</option>
+                        <option value=3>Swimming Pool -> Pool deck and surrounding seating area</option>
+                        <option value=4>Gym / Fitness Center -> Indoor gym and fitness equipment area</option>
+                        <option value=5>Children's Play Area -> Outdoor playground and kids' zone</option>
+                        <option value=6>Garden / Park -> Landscaped garden, lawns, and walking paths</option>
+                        <option value=7>Community Hall -> Multipurpose hall used for events and gatherings</option>
+                        <option value=8>Parking - Basement -> Underground/basement parking levels</option>
+                        <option value=9>Parking - Open/Visitor -> Open-air and visitor parking area</option>
+                        <option value=10>Lobby / Elevator Area -> Tower lobby, elevator bank, and waiting area</option>
+                        <option value=11>Mailroom -> Resident mailboxes and parcel pickup area</option>
+                        <option value=12>Walking / Jogging Track -> Outdoor track around the community perimeter</option>
+                        <option value=13>Sports Court -> Tennis, basketball, or badminton court</option>
+                        <option value=14>Laundry Room -> Shared laundry facility</option>
+                        <option value=15>Block A -> Residential tower/block A common areas</option>
+                        <option value=16>Block B -> Residential tower/block B common areas</option>
+                        <option value=17>Other -> Anywhere not covered by the categories above</option>                                                                                                
+                    </select>           
+                </div>
+
+
+                <div class="basic-field">
+                    <label for="event_date">Last seen / Found</label>
+
+                    <input type="date" id="event_date" name="event_date" required>
+                </div>
+
+            </div>
+            <div class="detail-info">
+
+                <div class="d-info">
+                    <label for="title">Report title</label>
+                    <input type="text" id="title" name="title">
+                </div>
+
+                <div class="d-info">
+                    <label for="description">Description</label>
+
+                    <textarea id="description" name="description" placeholder="Describe the item" required>
+
+                    </textarea>
+                </div>
+
+                <div class="d-info">
+                    <label for="images">Upload Images (Max 2)</label>
+
+                    <input type="file" id="images" name="images" accept="image/*" multiple required>
+                </div>
+            </div> 
+            <div class="report-btn">
+                <button type="submit" class="btn">SUBMIT REPORT</button>
+            </div>                   
+        </form>
+    </section>
+
+
+    <section id="MyProfile"  class="page-section {% if section_name == 'MyProfile' %}active{% endif %}">
+        <h2>My Profile</h2>
+        <div class="myprofile-container">
+            {% for user in profile %}
+            <div class="name">
+                <p>NAME : {{ user.full_name }}</p>
+                <p>USERNAME: {{ user.username }}</p>
+            </div>
+            <div class="phone">
+                <img src="/static/img/phone-contact.png" alt="phone">
+                <p>CONTACT NUMBER: {{ user.contact_number }}</p>
+            </div>
+
+            <div class="email">
+                <img src="/static/img/email.png" alt="email">
+                <p>EMAIL ID: {{ user.email }}</p>
+            </div>
+            {% endfor %}            
+        </div>
+        <div class="active_posts">
+            <h2>ACTIVE: </h2>
+            {% if  not active %}
+                <p>NO ACTIVE REPORTS</p>
+            {% else %}
+                <div class="posts-container">
+                    {% for post in active %}
+                        <article class="post">
+                            <div class="title"><h3> {{ post.item_type }} - {{ post.title }}</h3></div>
+                            <div  class="img">
+                                {% for url in post.image_url %}
+                                <img src="{{ url_for('static', filename='/' ~ url) }}" alt="Picture of {{ post.title }}">
+                                {% endfor %}
+                            </div>               
+                            <div class="info">
+                                <p>Location : {{ post.location_name }}</p>
+                                <p>Category : {{ post.category_name }}</p>
+                                {% if post.item_type  == 'LOST' %}
+                                    <p>OWNER : {{ post.reporter_name}}</p>
+                                    <p>Lost Date : {{ post.lost_date}}</p>
+                                {% else %}
+                                    <p>REPORTED BY : {{ post.reporter_name }}</p>
+                                    <p>Found Date : {{ post.found_date}}</p>                                    
+                                {% endif %}
+                                <p>Status : {{ post.status}}</p>                                                         
+                            </div>
+                            <div>
+                                <p class="description">{{ post.description }}</p>
+                            </div>
+                            <div class="actions">
+                                <div class="delete">  
+                                    <form action="{{ url_for('delete_post')}}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type = 'hidden' name="item_id" value="{{ post.item_id }}">
+                                        <button class="btn" type="submit">DELETE</button>
+                                    </form>
+                                </div>
+                                <div class="edit">  
+                                    <form action="{{ url_for('edit_post')}}" method="GET">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type = 'hidden' name="item_id" value="{{ post.item_id }}">
+                                        <button class="btn" type="submit">EDIT</button>
+                                    </form>
+                                </div>                                  
+                            </div>
+                        </article>
+                    {% endfor %} 
+                </div>
+            {% endif %}               
+        </div>
+        <div>
+            <h2 class="history_posts">HISTORY OF LOST ITEMS: </h2>
+            {% if not history %}
+                <p>NO HISTORY REPORTS</p>
+            {% else %}
+                <div class="posts-container">           
+                    {% for post in history %}
+                        <article class="post">
+                            <div class="title"><h3> {{ post.item_type }} - {{ post.title }}</h3></div>
+                            <div  class="img">
+                                {% for url in post.image_url %}
+                                <img src="{{ url_for('static', filename='/' ~ url) }}" alt="Picture of {{ post.title }}">
+                                {% endfor %}
+                            </div>               
+                            <div class="info">
+                                <p>Location : {{ post.location_name }}</p>
+                                <p>Category : {{ post.category_name }}</p>
+                                    <p>OWNER : {{ post.reporter_name}}</p>
+                                    <p>Lost Date : {{ post.lost_date}}</p>
+                                    <p>REPORTED BY : {{ post.reporter_name }}</p>
+                                    <p>Found Date : {{ post.found_date}}</p>
+                                    <p>Status : {{ post.status}}</p>                    
+                            </div>
+                            <div>
+                                <p class="description">{{ post.description }}</p>
+                            </div>
+                        </article>
+                    {% endfor %} 
+                    </div> 
+            {% endif %}             
+        </div>
+ 
+    </section>
+
+    <section id="members" class="page-section {% if section_name == 'members' %}active{% endif %}">
+        <h2>Members of community</h2>
+
+        <form class="member-search-form" method="GET" action="{{ url_for('dashboard', section_name='members') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="search_bar">
+                <input type="text" id="member-search" name="search" value="{{ member_search }}" placeholder="Search members...">
+            </div>
+
+            <div class="filter-buttons">
+                <button type="submit" id="search-members">SEARCH</button>
+
+                <a href="{{ url_for('dashboard', section_name='members') }}" id="clear-members">
+                    CLEAR
+                </a>
+            </div>
+        </form>
+
+        <div class="profile-container" id="profile-container">
+            {% if not members %}
+                <p class="no-members">No members found.</p>
+            {% else %}
+                {% for user in members %}
+                    <div class="details">
+                        <p>NAME : {{ user.full_name }}</p>
+                        <p>USERNAME: {{ user.username }}</p>
+                        <p>CONTACT NUMBER: {{ user.contact_number }}</p>
+                        <p>EMAIL ID: {{ user.email }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        {% if total_pages > 0 %}
+            <div class="pagination">
+                {% if member_page > 1 %}
+                    <a href="{{ url_for('dashboard', section_name='members', member_page=member_page - 1, search=member_search) }}">
+                        PREVIOUS
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ member_page }} of {{ total_pages }}
+                </span>
+
+                {% if member_page < total_pages %}
+                    <a href="{{ url_for('dashboard',section_name='members', member_page=member_page + 1, search=member_search) }}">
+                        NEXT
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section id="approve"  class="page-section {% if section_name == 'approve' %}active{% endif %}">
+        <h2>APPROVE POSTS</h2>
+        <div class="posts-container">
+            {% if not approve %}
+                <p> NO POSTS TO APPROVE </p>
+            {% else %}
+                {% for post in approve %}
+                <article class="post">
+                    <div class="title"><h3> {{ post.item_type }} - {{ post.title }}</h3></div>
+                    <div  class ="img">
+                        {% for url in post.image_url %}
+                        <img src="{{ url_for('static', filename='/' ~ url) }}" alt="Picture of {{ post.title }}">
+                        {% endfor %}
+                    </div>               
+                    <div class="info">
+                        <p>Location : {{ post.location_name }}</p>
+                        <p>Category : {{ post.category_name }}</p>
+                        {% if post.item_type  == 'LOST' %}
+                            <p>OWNER : {{ post.reporter_name}}</p>
+                            <p>Lost Date : {{ post.lost_date}}</p>
+                        {% else %}
+                            <p>REPORTED BY : {{ post.reporter_name }}</p>
+                            <p>Found Date : {{ post.found_date}}</p>
+                        {% endif %} 
+                        <p>Status : {{ post.status}}</p>                                            
+                    </div>
+                    <div>
+                        <p class="description">{{ post.description }}</p>
+                    </div>
+                    <div class="approve">  
+                        <form action="{{ url_for('approve_post')}}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type = 'hidden' name="item_id" value="{{ post.item_id }}">
+                            <button class="btn" type="submit">APPROVE</button>
+                        </form>
+                    </div> 
+                </article>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>       
+    
+
+
+</main>
+
+
+
+
+
+{% endblock %}

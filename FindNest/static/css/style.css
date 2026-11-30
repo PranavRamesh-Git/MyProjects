@@ -1,0 +1,1661 @@
+/* =========================================
+   RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   1. GLOBAL
+========================================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+
+    background-color: rgb(234, 244, 245);
+    color: #000;
+
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================================
+   2. VARIABLES
+========================================= */
+
+:root {
+    --background: #f7f7f7;
+
+    --surface: rgb(233, 241, 245);
+
+    --text: #000;
+
+    --muted-text: #6b7280;
+
+    --primary: rgb(201, 119, 11);
+
+    --primary-dark: rgb(46, 27, 2);
+
+    --border: #e5e7eb;
+
+    --border-shadow: rgba(0, 0, 0, 0.12);
+
+    --section-spacing: 90px;
+}
+
+
+/* =========================================
+   3. GENERAL PAGE LAYOUT
+========================================= */
+
+main {
+    width: 100%;
+    flex: 1;
+}
+
+
+section h2 {
+    font-size: 28px;
+
+    font-weight: 700;
+
+    color: black;
+
+    text-align: center;
+
+    margin: 0;
+
+    padding: 20px 0;
+}
+
+
+/* =========================================
+   4. FOOTER
+========================================= */
+
+footer {
+    padding: 20px;
+
+    text-align: center;
+
+    border-top: 2px solid var(--border);
+
+    margin-top: auto;
+}
+
+
+/* =========================================
+   5. LOGIN / CREATE ACCOUNT
+========================================= */
+
+.header {
+    padding: 24px 20px;
+
+    text-align: center;
+}
+
+
+.header h1 {
+    font-size: 28px;
+}
+
+
+/* LOGIN CONTAINER */
+
+.login-container {
+    width: 100%;
+
+    padding: 30px 20px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+/* LOGIN FORM */
+
+.login-form {
+    width: 100%;
+
+    max-width: 400px;
+
+    padding: 40px;
+
+    background-color: white;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.15);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 18px;
+}
+
+
+.login-form h2 {
+    text-align: center;
+
+    margin-bottom: 8px;
+}
+
+
+/* FORM GROUP */
+
+.form-group {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+
+.login-form label {
+    font-weight: bold;
+}
+
+
+/* INPUTS */
+
+.login-form input {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 6px;
+
+    font-size: 16px;
+}
+
+
+.login-form input:focus {
+    outline: none;
+
+    border-color: royalblue;
+
+    box-shadow:
+        0 0 0 3px rgba(65, 105, 225, 0.18);
+}
+
+
+/* PASSWORD HEADING */
+
+.password-heading {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.forgot-link {
+    color: royalblue;
+
+    font-size: 14px;
+
+    text-decoration: none;
+}
+
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+
+/* LOGIN BUTTON */
+
+.login-form .btn {
+    display: block;
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    font-size: 16px;
+
+    text-align: center;
+
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+
+.login-btn {
+    background-color: royalblue;
+
+    color: white;
+}
+
+
+.login-btn:hover {
+    background-color: navy;
+}
+
+
+/* CREATE ACCOUNT BUTTON */
+
+.create-btn {
+    background-color: #e8ecff;
+
+    color: royalblue;
+
+    border: 1px solid royalblue;
+}
+
+
+.create-btn:hover {
+    background-color: #d8defd;
+}
+
+
+.account-prompt {
+    text-align: center;
+
+    font-size: 14px;
+}
+
+
+/* =========================================
+   6. FLASH MESSAGES
+========================================= */
+
+.flash-message {
+    padding: 10px;
+
+    border-radius: 6px;
+
+    text-align: center;
+
+    opacity: 1;
+
+    transition:
+        opacity 0.5s ease;
+}
+
+
+.flash-message.error {
+    color: #a40018;
+
+    background-color: #ffe3e7;
+
+    border: 1px solid #f3a4af;
+}
+
+
+.flash-message.success {
+    color: #176b32;
+
+    background-color: #e4f7ea;
+
+    border: 1px solid #9ed7ad;
+}
+
+
+.flash-message.hide {
+    opacity: 0;
+}
+
+
+.flash-close {
+    background: none;
+
+    border: none;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    margin-left: 15px;
+
+    color: inherit;
+}
+
+
+/* =========================================
+   7. DASHBOARD TICKER
+========================================= */
+
+.ticker {
+    width: 100%;
+
+    overflow: hidden;
+
+    background-color: black;
+
+    padding: 10px 0;
+}
+
+
+.ticker-content {
+    display: flex;
+
+    gap: 60px;
+
+    width: max-content;
+
+    animation:
+        tickermove 14s linear infinite;
+}
+
+
+.ticker-content span {
+    white-space: nowrap;
+
+    color: white;
+
+    font-size: 20px;
+
+    font-weight: 700;
+}
+
+
+@keyframes tickermove {
+
+    from {
+        transform: translateX(100vw);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+
+}
+
+
+/* =========================================
+   8. DASHBOARD HEADER
+========================================= */
+
+.header-dashboard {
+    background-color: rgb(246, 225, 197);
+
+    color: #020202;
+}
+
+
+.header-dashboard h1 {
+    font-size: 32px;
+
+    font-weight: 500;
+
+    border-bottom: 2px solid var(--border);
+
+    text-align: center;
+
+    padding: 10px;
+}
+
+
+/* =========================================
+   9. DASHBOARD NAVIGATION
+========================================= */
+
+.nav-dashboard {
+    position: sticky;
+
+    top: 0;
+
+    display: flex;
+
+    justify-content: space-evenly;
+
+    align-items: center;
+
+    gap: 20px;
+
+    background-color: var(--primary-dark);
+
+    z-index: 100;
+}
+
+
+.nav-dashboard a, .nav-dashboard button {
+    color: rgb(236, 235, 231);
+
+    text-decoration: none;
+
+    border: 3px solid black;
+
+    border-radius: 10px;
+
+    padding: 20px;
+
+    background-color: rgb(185, 138, 75);
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+.nav-dashboard a:hover, .nav-dashboard button:hover {
+    color: var(--primary-dark);
+
+    box-shadow:
+        0 8px 12px var(--border-shadow);
+
+    transform: translateY(-5px);
+}
+
+
+/* =========================================
+   10. DASHBOARD SECTIONS
+========================================= */
+
+.page-section {
+    display: none;
+
+    width: 100%;
+}
+
+
+.page-section.active {
+    display: block;
+}
+
+
+/* =========================================
+   11. LOST AND FOUND
+========================================= */
+
+#lost-found {
+    width: 100%;
+
+    min-height: 100%;
+
+    background-color: #47ec7b;
+
+    border-left: 15px solid saddlebrown;
+
+    border-right: 15px solid saddlebrown;
+
+    border-bottom: 15px solid saddlebrown;
+}
+
+
+/* =========================================
+   LOST & FOUND SEARCH / FILTER AREA
+========================================= */
+
+#lost-found .post-filters {
+    width: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 20px 15px;
+}
+
+
+/* SEARCH BAR CONTAINER */
+
+#lost-found .search_bar, #members .search_bar {
+    width: 100%;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+/* SEARCH INPUT */
+
+#lost-found .search_bar input, #members .search_bar input {
+    width: 500px;
+
+    max-width: 90%;
+
+    padding: 12px 16px;
+
+    font-size: 16px;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+
+    background-color: white;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+#lost-found .search_bar input:focus, .search_bar input:focus {
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(201, 119, 11, 0.2);
+}
+
+
+/* FILTER ROW */
+
+#lost-found .filters {
+    width: 100%;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+
+/* FILTER DROPDOWNS */
+
+#lost-found .filters select {
+    min-width: 170px;
+
+    max-width: 280px;
+
+    padding: 11px 12px;
+
+    font-size: 15px;
+
+    background-color: white;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+
+#lost-found .filters select:focus {
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(201, 119, 11, 0.18);
+}
+
+
+/* FILTER BUTTON AREA */
+
+#lost-found .filter-buttons, #members .filter-buttons {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+/* FILTER BUTTONS */
+
+#lost-found .filter-buttons button, #members .filter-buttons button{
+    min-width: 110px;
+
+    padding: 11px 18px;
+
+    border: 1px solid black;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* SEARCH BUTTON */
+
+#apply-filters {
+    background-color: var(--primary);
+
+    color: white;
+}
+
+
+/* CLEAR BUTTON */
+
+#clear-filters {
+    background-color: white;
+
+    color: black;
+}
+
+
+/* BUTTON HOVER */
+
+#lost-found .filter-buttons button:hover, #members .filter-buttons button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.18);
+}
+
+
+#apply-filters:hover {
+    background-color: rgb(174, 99, 4);
+}
+
+
+#clear-filters:hover {
+    background-color: #eeeeee;
+}
+
+
+/* =========================================
+   12. POSTS
+========================================= */
+
+.posts-container {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    align-items: center;
+
+    padding: 20px 0;
+
+    gap: 20px;
+}
+
+
+.posts-container .post {
+    width: 700px;
+    max-width: 90%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+
+    background-color: rgb(250, 238, 224);
+
+    padding-top: 15px;
+
+    overflow: hidden;
+}
+
+
+.posts-container .post h3 {
+    font-size: 24px;
+
+    font-weight: 700;
+
+    text-align: center;
+
+    padding: 0 15px;
+}
+
+
+.posts-container .post p {
+    font-size: 18px;
+
+    font-weight: 400;
+}
+
+
+.posts-container .post .info {
+    padding: 10px 20px;
+}
+
+
+.posts-container .post .description-container {
+    width: 100%;
+}
+
+.posts-container .post .description {
+    width: 100%;
+
+    margin: 0;
+
+    border-top: 3px solid whitesmoke;
+
+    padding: 12px 20px;
+
+    background-color: black;
+
+    color: white;
+
+    font-weight: 500;
+
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* POST IMAGES */
+
+.posts-container .post .img {
+    display: flex;
+
+    gap: 5px;
+
+    justify-content: center;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+}
+
+
+.posts-container .post .img img {
+    width: 180px;
+
+    height: 180px;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    border: 1px solid black;
+
+    background-color: white;
+}
+
+
+/* =========================================
+   LOAD MORE BUTTON
+========================================= */
+
+.load-more-container {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+}
+
+
+#load-more-posts {
+    min-width: 130px;
+
+    padding: 12px 20px;
+
+    background-color: var(--primary-dark);
+
+    color: white;
+
+    border: 1px solid black;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+#load-more-posts:hover {
+    transform: translateY(-2px);
+
+    background-color: rgb(72, 42, 5);
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.18);
+}
+
+
+/* =========================================
+   13. MY PROFILE
+========================================= */
+
+#MyProfile.active {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    align-items: center;
+
+    background-color: #e4f7ea;
+
+    color: #000;
+
+    gap: 10px;
+
+    padding-bottom: 20px;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+}
+
+
+#MyProfile .myprofile-container {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 10px;
+}
+
+
+#MyProfile .name,
+#MyProfile .phone,
+#MyProfile .email {
+    border-radius: 10px;
+
+    border: 2px solid black;
+
+    padding: 15px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+#MyProfile p {
+    font-size: 20px;
+
+    font-weight: 600;
+
+    text-align: center;
+
+    padding: 20px;
+}
+
+
+#MyProfile img {
+    width: 200px;
+
+    height: 200px;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+
+    border: 1px solid black;
+}
+
+
+#MyProfile .actions {
+    display: flex;
+
+    gap: 10px;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 10px;
+}
+
+
+/* =========================================
+   14. REPORT FORM
+========================================= */
+
+#report {
+    width: 100%;
+
+    padding-bottom: 30px;
+}
+
+
+#report .basic-field,
+#report .d-info,
+#report .report-btn {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 18px;
+
+    justify-content: center;
+
+    align-items: center;
+
+    width: 100%;
+}
+
+
+#report label {
+    font-size: 18px;
+
+    font-weight: 600;
+}
+
+
+#report input,
+#report select {
+    width: 400px;
+
+    max-width: 90%;
+
+    padding: 10px;
+
+    font-size: 16px;
+
+    border: 1px solid #777;
+
+    border-radius: 6px;
+}
+
+
+#report input:focus,
+#report select:focus,
+#report textarea:focus {
+    outline: none;
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(201, 119, 11, 0.18);
+}
+
+
+#report textarea {
+    width: 500px;
+
+    max-width: 90%;
+
+    min-height: 180px;
+
+    padding: 10px;
+
+    font-size: 16px;
+
+    border: 1px solid #777;
+
+    border-radius: 6px;
+
+    resize: vertical;
+}
+
+
+/* =========================================
+   15. REPORT / PROFILE ACTION BUTTONS
+========================================= */
+
+#report .report-btn .btn,
+#MyProfile .actions .btn {
+    width: 120px;
+
+    height: 50px;
+
+    background-color: red;
+
+    color: #020202;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    border-radius: 8px;
+
+    border: 1px solid black;
+
+    padding: 10px;
+
+    margin-top: 10px;
+
+    margin-bottom: 10px;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+#report .report-btn .btn:hover,
+#MyProfile .actions .btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.18);
+}
+
+
+/* =========================================
+   16. ADMIN APPROVE SECTION
+========================================= */
+
+#approve.active {
+    width: 100%;
+
+    min-height: 100%;
+
+    background-color: #47ec7b;
+
+    border-left: 15px solid saddlebrown;
+
+    border-right: 15px solid saddlebrown;
+
+    border-bottom: 15px solid saddlebrown;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    align-items: center;
+
+    gap: 20px;
+}
+
+
+#approve .posts-container {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    align-items: center;
+
+    padding: 20px 0;
+
+    gap: 20px;
+
+    width: 100%;
+}
+
+
+#approve .posts-container .post {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+
+    background-color: rgb(250, 238, 224);
+}
+
+
+#approve .posts-container .post h3 {
+    font-size: 24px;
+
+    font-weight: 700;
+}
+
+
+#approve .posts-container .post p {
+    font-size: 18px;
+
+    font-weight: 400;
+}
+
+
+#approve .posts-container .post .description {
+    border-top: 3px solid whitesmoke;
+
+    padding: 10px;
+
+    background-color: black;
+
+    color: white;
+
+    font-weight: 500;
+}
+
+
+#approve .posts-container .post .img {
+    display: flex;
+
+    gap: 5px;
+
+    justify-content: center;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+}
+
+
+#approve .posts-container .post .img img {
+    width: 180px;
+
+    height: 180px;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    border: 1px solid black;
+}
+
+
+#approve .posts-container .post .approve .btn {
+    width: 120px;
+
+    height: 50px;
+
+    background-color: red;
+
+    color: #020202;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    border-radius: 8px;
+
+    border: 1px solid black;
+
+    padding: 10px;
+
+    margin-top: 10px;
+
+    margin-bottom: 10px;
+
+    text-align: center;
+
+    cursor: pointer;
+}
+
+
+/* =========================================
+   17. MEMBERS
+========================================= */
+
+#members.active {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 18px;
+
+    padding: 20px;
+
+    background-color: #e4f7ea;
+}
+
+
+#members .profile-container {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 20px;
+
+    background-color: #e4f7ea;
+}
+
+
+#members .profile-container .details {
+    width: 300px;
+
+    min-height: 200px;
+
+    border: 2px solid black;
+
+    border-radius: 8px;
+
+    padding: 20px;
+
+    background-color: white;
+}
+
+
+#members .profile-container .details p {
+    font-size: 20px;
+
+    font-weight: 400;
+
+    color: #020202;
+
+    text-align: center;
+}
+
+
+#members .member-search-form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 15px;
+}
+
+#members #search-members,
+#members #clear-members {
+    min-width: 110px;
+
+    padding: 11px 18px;
+
+    border: 1px solid black;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+#members #search-members {
+    background-color: var(--primary);
+    color: white;
+}
+
+#members #clear-members {
+    background-color: white;
+    color: black;
+}
+
+#members #search-members:hover,
+#members #clear-members:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.18);
+}
+
+#members .no-members {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* MEMBERS PAGINATION */
+
+#members .pagination {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin: 30px 0;
+}
+
+
+#members .pagination a {
+    padding: 8px 14px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 6px;
+
+    text-decoration: none;
+
+    color: black;
+
+    background-color: white;
+}
+
+
+#members .pagination a:hover {
+    background-color: #eee;
+}
+
+
+#members .pagination a.active {
+    background-color: black;
+
+    color: white;
+}
+
+
+/* =========================================
+   18. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+
+    #lost-found .filters {
+        flex-direction: column;
+    }
+
+
+    #lost-found .filters select {
+        width: 90%;
+
+        max-width: 500px;
+    }
+
+
+    #lost-found .filter-buttons {
+        width: 100%;
+    }
+
+}
+
+
+/* TABLET / MOBILE */
+
+@media (max-width: 768px) {
+
+    .header-dashboard h1 {
+        font-size: 24px;
+    }
+
+
+    .nav-dashboard {
+        flex-wrap: wrap;
+
+        gap: 10px;
+
+        padding: 10px;
+    }
+
+
+    .nav-dashboard a {
+        padding: 10px;
+
+        font-size: 15px;
+    }
+
+
+    /* LOST FOUND SEARCH */
+
+    #lost-found {
+        border-left-width: 7px;
+
+        border-right-width: 7px;
+
+        border-bottom-width: 7px;
+    }
+
+
+    #lost-found .post-filters {
+        padding: 15px 10px;
+    }
+
+
+    #lost-found .search_bar input {
+        width: 90%;
+    }
+
+
+    #lost-found .filters {
+        flex-direction: column;
+
+        width: 100%;
+    }
+
+
+    #lost-found .filters select {
+        width: 90%;
+
+        max-width: none;
+    }
+
+
+    #lost-found .filter-buttons {
+        width: 90%;
+
+        flex-direction: row;
+
+        flex-wrap: wrap;
+    }
+
+
+    #lost-found .filter-buttons button {
+        flex: 1;
+
+        min-width: 120px;
+    }
+
+    #members .member-search-form {
+        width: 100%;
+    }
+
+    #members .search_bar input {
+        width: 90%;
+    }
+
+    #members .filter-buttons {
+        flex-wrap: wrap;
+    }
+
+
+    /* PROFILE */
+
+    #MyProfile .myprofile-container {
+        grid-template-columns: 1fr;
+    }
+
+
+    /* REPORT */
+
+    #report input,
+    #report select,
+    #report textarea {
+        width: 90%;
+    }
+
+
+    /* POST */
+
+    .posts-container .post {
+        width: 90%;
+    }
+
+
+    .posts-container .post .img img,
+    #approve .posts-container .post .img img {
+        width: 140px;
+
+        height: 140px;
+    }
+
+
+    /* TICKER */
+
+    .ticker-content span {
+        font-size: 16px;
+    }
+
+}
+
+
+/* SMALL PHONES */
+
+@media (max-width: 480px) {
+
+    section h2 {
+        font-size: 23px;
+    }
+
+
+    .header-dashboard h1 {
+        font-size: 21px;
+    }
+
+
+    .nav-dashboard {
+        justify-content: center;
+    }
+
+
+    .nav-dashboard a {
+        padding: 8px 10px;
+
+        font-size: 14px;
+    }
+
+
+    #lost-found .search_bar input {
+        width: 100%;
+
+        max-width: 100%;
+    }
+
+
+    #lost-found .filters select {
+        width: 100%;
+    }
+
+
+    #lost-found .filter-buttons {
+        width: 100%;
+
+        flex-direction: column;
+    }
+
+
+    #lost-found .filter-buttons button {
+        width: 100%;
+    }
+
+    #members .search_bar input {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #members .filter-buttons {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    #members #search-members,
+    #members #clear-members {
+        width: 100%;
+    }
+
+
+    .posts-container .post {
+        width: 95%;
+    }
+
+
+    .posts-container .post h3 {
+        font-size: 20px;
+    }
+
+
+    .posts-container .post p {
+        font-size: 16px;
+    }
+
+
+    .posts-container .post .img img {
+        width: 120px;
+
+        height: 120px;
+    }
+
+
+    #members .profile-container .details {
+        width: 95%;
+
+        min-height: auto;
+    }
+
+
+    #members .profile-container .details p {
+        font-size: 17px;
+    }
+
+}

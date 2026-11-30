@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %} | Login {% endblock %}
+
+{% block content %}
+
+<header class="header">
+    <h1>Community Lost & Found Portal</h1>
+</header>
+
+<main class="login-container">
+
+    <form class="login-form" method="POST" action="{{ url_for('create') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2>CREATE your community account</h2>
+
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" required>
+
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="email">Email id</label>
+            <input type="email" id="email" name="email" required>
+            
+            <label for="account_number">Account Number</label>
+            <input type="text" id="account_number" name="account_number" required> 
+
+            <label for="contact_number">Contact Number</label>
+            <input type="text" id="contact_number" name="contact_number" required> 
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>            
+
+        </div>
+
+        <button type="submit" class="btn login-btn">CREATE ACCOUNT</button>
+
+
+    </form>
+
+</main>
+
+{% endblock %}

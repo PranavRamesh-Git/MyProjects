@@ -1,0 +1,23 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Cache and tests
+.pytest_cache/
+.coverage
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
