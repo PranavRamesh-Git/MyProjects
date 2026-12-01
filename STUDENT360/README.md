@@ -1,4 +1,5 @@
 STUDENT360 — Student Management & Academic Analytics Dashboard
+
 STUDENT360 is a full-stack student information and academic performance dashboard built with Python, Flask, PostgreSQL, React, JavaScript, HTML, and CSS. It enables authenticated teachers to explore student records for their assigned sections and analyze academic performance across grades and sections.
 
 The application combines a Flask REST-style API, PostgreSQL queries and views, and a React frontend for interactive search, student profiles, marksheets, and academic analytics.
@@ -30,52 +31,54 @@ Authentication & Security	Flask sessions, Werkzeug password hashing, Flask-WTF C
 Testing	pytest, Flask test client
 Version Control	Git, GitHub
 
-##OUTPUT SCREENSHOTS
+## OUTPUT SCREENSHOTS
+** LOGIN 
 
-## Screenshots
-<img width="2048" height="1164" alt="image" src="https://github.com/user-attachments/assets/9d166c94-75e0-4492-9e87-6d53e6c8c50b" />
-
-<img width="2048" height="1180" alt="image" src="https://github.com/user-attachments/assets/45197705-fdb6-451a-b457-ea120746bfbc" />
-
-<img width="2048" height="1160" alt="image" src="https://github.com/user-attachments/assets/638568fc-876f-439c-9214-cade1231e5de" />
-
-<img width="2048" height="1167" alt="image" src="https://github.com/user-attachments/assets/a40bfadb-f7df-4f4e-8328-92d8b7c248ea" />
+<img width="2941" height="1675" alt="image" src="https://github.com/user-attachments/assets/3b804b15-0d4e-4632-b959-c9d4f3bb7c4e" />
 
 
-<img width="2064" height="1160" alt="image" src="https://github.com/user-attachments/assets/2b609acf-767d-4a3e-9728-7244be52d21f" />
+** STUDENT DASHBOARD OF CLASSES THE TEACHER HANDLES 
 
-<img width="2048" height="1213" alt="image" src="https://github.com/user-attachments/assets/0a30ce3f-b75a-496b-ae14-f63198bcab6b" />
-
-<img width="2048" height="1332" alt="image" src="https://github.com/user-attachments/assets/ef0b89b3-1347-4502-9d6a-f1e9a4b8ea8f" />
-
-<img width="2048" height="1167" alt="image" src="https://github.com/user-attachments/assets/19adab47-1d5e-4322-8f0a-6dc90f9aa7b6" />
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/7a19ac1a-41bf-4fac-ae73-91f18d760f35" />
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/4654ba70-ac31-48c0-8899-54392bcccb8b" />
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/d9b1a5a9-4084-4278-afd8-1b10f0f25cfd" />
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/e492c504-81ce-48df-b005-9ef7d04b4a35" />
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/22268c44-1880-4a42-9e46-5daf6235672f" />
 
 
+** OVERALL ANALYTICS  OF  ALL CLASSES OF THE SCHOOL ACCESSIBLE TO ALL TEACHERS
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/8699e013-7424-4ad9-b86d-613b7445af62" />
 
 
+** OVERALL CLASS ANALYTICS WITH OVERALL RANKING 
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/491b3872-ea18-470c-81c9-303a828b35c2" />
 
 
 
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/7eddf716-1a44-4782-9b60-32e0288c3cae" />
 
 
 
+** SECTION WISE ANALYTICS  WITH RESPECTIVE RANKING OF STUDENTS WITHIN THE SECTION
+
+
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/6d8e43a5-7654-4115-a38c-d7d16cb054bf" />
 
 
 
-
-
+<img width="2940" height="1670" alt="image" src="https://github.com/user-attachments/assets/54a5de7f-51e7-4bbe-9c87-8d9900f5d7af" />
 
 
 
