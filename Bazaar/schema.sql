@@ -1,4 +1,3 @@
-
 DROP TABLE IF EXISTS reviews, products, brands, categories CASCADE;
 
 CREATE TABLE categories (
@@ -160,7 +159,7 @@ CREATE TABLE order_items (
     id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,  
     order_id          BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
     product_id        INT REFERENCES products(id) ON DELETE SET NULL,
-    product_name      VARCHAR(200)  NOT NULL,    -
+    product_name      VARCHAR(200)  NOT NULL,
     unit_price        NUMERIC(10,2) NOT NULL,   
     discount_percent  INT           NOT NULL DEFAULT 0,
     quantity          INT           NOT NULL CHECK (quantity > 0),
@@ -241,3 +240,16 @@ CREATE TRIGGER trg_deduct_product_stock
 AFTER INSERT ON order_items
 FOR EACH ROW
 EXECUTE FUNCTION deduct_product_stock();
+
+CREATE OR REPLACE VIEW view_order_details
+ AS
+ SELECT i.order_id,
+    o.user_id,
+    i.product_id,
+    i.product_name,
+    i.unit_price,
+    i.discount_percent,
+    i.quantity,
+    i.line_total
+   FROM order_items i
+     JOIN orders o ON o.id = i.order_id;
