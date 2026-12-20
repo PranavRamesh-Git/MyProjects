@@ -134,6 +134,9 @@ Do not use docker compose down -v unless you deliberately want to remove the app
 
 Project Structure
 
+## Project Structure
+
+```text
 BOOKWORM/
 ├── app.py                  # Flask application and API routes
 ├── db.py                   # PostgreSQL connections
@@ -142,17 +145,28 @@ BOOKWORM/
 ├── email_utils.py          # SMTP password reset emails
 ├── schema.sql              # Database schema and views
 ├── requirements.txt        # Python dependencies
+│
 ├── templates/              # Authentication and reset pages
 ├── static/                 # Static assets
+│
 ├── frontend/               # React / Vite application
 │   ├── src/
 │   ├── public/
 │   └── package.json
-├── tests/                  # Automated backend tests and fixtures
+│
+├── tests/                  # Automated backend tests
+│   ├── conftest.py          # Shared pytest fixtures
+│   ├── test_auth.py
+│   ├── test_authorization.py
+│   ├── test_dbcrud.py
+│   └── ...
+│
 ├── Dockerfile              # Multi-stage application build
 ├── compose.yaml            # Container orchestration
 ├── .dockerignore
+├── .gitignore
 └── README.md
+```
 
 Engineering Concepts Demonstrated
 - Full-stack application development with React and Python
