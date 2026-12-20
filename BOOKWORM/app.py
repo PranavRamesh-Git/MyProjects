@@ -19,6 +19,13 @@ from urllib3.util.retry import Retry
 load_dotenv()
 from flask_wtf.csrf import CSRFProtect,generate_csrf
 from rate_limiting import limiter
+
+from email_utils import send_reset_email
+
+import secrets
+import hashlib
+from caching import cache
+
 GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
 
 
@@ -38,7 +45,6 @@ google_session.mount("https://", adapter)
 app.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
 
 limiter.init_app(app)
-print("Rate-limit storage:", limiter._storage_uri)
 
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
 #identifies your application's filesystem location
@@ -47,6 +53,24 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REACT_DIST = os.path.join(BASE_DIR,"frontend","dist")
 csrf = CSRFProtect(app)
 GOOGLE_BOOKS_API_KEY = os.environ["GOOGLE_BOOKS_API_KEY"]
+
+
+
+
+app.config["CACHE_TYPE"] = "RedisCache"
+
+app.config["CACHE_REDIS_URL"] = os.getenv("CACHE_REDIS_URL","redis://localhost:6379/1")
+
+app.config["CACHE_DEFAULT_TIMEOUT"] = 600
+app.config["CACHE_KEY_PREFIX"] = "bookworm:cache:"
+
+cache.init_app(app)
+
+
+
+@app.route("/health")
+def health():
+    return {"status": "healthy"},200
 
 
 def validate_password(password):
@@ -68,7 +92,7 @@ def validate_password(password):
     return None
 
 
-@app.route("/api/get-csrf",methods=["GET"])
+@app.route("/api/csrf-token",methods=["GET"])
 def get_csrfToken():
     return jsonify({
         "csrf_token": generate_csrf()
@@ -185,7 +209,30 @@ def register():
 
 
 
+@cache.memoize(timeout=600)
+def fetch_google_books(search_q, order_by):
 
+    app.logger.info(
+        "Fetching Google Books API for: %s",
+        search_q
+    )
+
+    params = {
+        "q": search_q,
+        "key": GOOGLE_BOOKS_API_KEY,
+        "orderBy": order_by,
+        "maxResults": 20
+    }
+
+    response = google_session.get(
+        GOOGLE_BOOKS_URL,
+        params=params,
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    return response.json()
 
 @app.route("/api/discover", methods=["GET"])
 @limiter.limit("20 per minute")
@@ -210,31 +257,16 @@ def discover():
             "mybooks": []
         }), 200
 
-    # 3. Google Books parameters
-    params = {
-        "q": search_q,
-        "key": GOOGLE_BOOKS_API_KEY,
-        "orderBy": order_by,
-        "maxResults": 20
-    }
-
-    # 4. Call Google Books API
     try:
-        response = google_session.get(
-            GOOGLE_BOOKS_URL,
-            params=params,
-            timeout=10
-        )
+        data = fetch_google_books(search_q, order_by)
 
-        app.logger.info(
-            "Google Books status: %s",
-            response.status_code
-        )
+    except (RequestException, ValueError):
+        app.logger.exception("Google Books API failed")
 
-        response.raise_for_status()
-
-        data = response.json()
-
+        return jsonify({
+            "error": "Google Books is temporarily unavailable"
+        }), 502
+    
     except (RequestException, ValueError) as error:
         app.logger.exception(
             "Google Books API failed: %s",
@@ -412,32 +444,54 @@ def mybooks():
                     "mybooks": mybooks
                 })
 
-@app.route("/api/mybooks/remove",methods=["POST"])
+@app.route("/api/mybooks/remove", methods=["POST"])
 def remove_from_mybooks():
+
     if "user_id" not in session:
         return jsonify({"error": "Login required"}), 401
 
     user_id = session["user_id"]
 
-    data = request.get_json()
-    google_book_id = data["google_book_id"]
-    with get_db_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("select * from user_books where user_id = %s and google_book_id = %s",(user_id,google_book_id))
-            result = cursor.fetchone()
-            if not result:
-                return jsonify({"error": "such a record does not exist"})
-            try:
-                cursor.execute("DELETE FROM user_books where user_id = %s and google_book_id= %s",(user_id,google_book_id))
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request"}), 400
+
+    google_book_id = data.get("google_book_id")
+
+    if not isinstance(google_book_id, str) or not google_book_id.strip():
+        return jsonify({
+            "error": "Google book ID is required"
+        }), 400
+
+    try:
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+
+                cursor.execute("""
+                    DELETE FROM user_books
+                    WHERE user_id = %s
+                    AND google_book_id = %s
+                """, (user_id, google_book_id))
+
+                if cursor.rowcount == 0:
+                    return jsonify({
+                        "status": False,
+                        "error": "Book not found in your library"
+                    }), 404
+
                 connection.commit()
-                return jsonify({"success": "removed book "})
-            except psycopg.Error:
-                app.logger.exception("Failed to remove book")
 
-                return jsonify({
-                    "error": "Unable to remove book"
-                }), 500
+        return jsonify({
+            "success": "Book removed successfully"
+        }), 200
 
+    except psycopg.Error:
+        app.logger.exception("Failed to remove book")
+
+        return jsonify({
+            "error": "Unable to remove book"
+        }), 500
 
 @app.route("/api/mybooks/status_change",methods=["PATCH"])
 def status_change():
@@ -467,6 +521,112 @@ def status_change():
                     return jsonify({
                         "error": "Unable to update status"
                     }), 500
+
+#Helper FUNCTION — Generate secure reset token - secrets.token_urlsafe(32) generates a cryptographically secure random token containing 32 bytes of randomness.
+def generate_reset_token():
+    return secrets.token_urlsafe(32)
+
+#Helper FUNCTION— Hash the token -> This produces a 64-character hexadecimal hash, matching the PostgreSQL column
+def hash_reset_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+
+@app.route("/forgot", methods=["GET", "POST"])
+def forgot():
+
+    if request.method == "POST":
+   
+        email = request.form.get("email", "").strip().lower()
+
+        if not email or len(email) > 254:
+            flash("Please enter a valid email address.", "error")
+            return redirect(url_for("forgot"))
+
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT user_id, email FROM users WHERE LOWER(email) = %s", (email,))
+                user = cursor.fetchone()
+
+        if user:
+            token = generate_reset_token()
+            token_hash = hash_reset_token(token)
+
+            with get_db_connection() as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("DELETE FROM password_reset_tokens WHERE user_id = %s", (user["user_id"],))
+                    cursor.execute("INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (%s, %s, NOW() + INTERVAL '15 minutes')", (user["user_id"], token_hash))
+
+                connection.commit()
+
+            reset_link = url_for("reset_password", token=token, _external=True)
+
+            try:
+                send_reset_email(user["email"], reset_link)
+            except Exception:
+                app.logger.exception("Could not send password reset email")
+
+        flash("If an account exists with that email, a password reset link will be sent.", "success")
+        return redirect(url_for("forgot"))
+
+    return render_template("forgot.html")
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+
+
+    token_hash = hash_reset_token(token)
+
+    if request.method == "GET":
+
+        with get_db_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT user_id FROM password_reset_tokens WHERE token_hash = %s AND expires_at > NOW()", (token_hash,))
+                reset_record = cursor.fetchone()
+
+        if not reset_record:
+            flash("This password reset link is invalid or expired.", "error")
+            return redirect(url_for("forgot"))
+
+        return render_template("reset_password.html", token=token)
+
+    password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if len(password) < 12:
+        flash("Password must contain at least 12 characters.", "error")
+        return redirect(url_for("reset_password", token=token))
+
+    if password != confirm_password:
+        flash("Passwords do not match.", "error")
+        return redirect(url_for("reset_password", token=token))
+
+    password_hash = generate_password_hash(password)
+
+    with get_db_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT user_id FROM password_reset_tokens WHERE token_hash = %s AND expires_at > NOW() FOR UPDATE", (token_hash,))
+            reset_record = cursor.fetchone()
+
+            if not reset_record:
+                flash("This password reset link is invalid or expired.", "error")
+                return redirect(url_for("forgot"))
+
+            user_id = reset_record["user_id"]
+
+            cursor.execute("UPDATE users SET password_hash = %s WHERE user_id = %s", (password_hash, user_id))
+            cursor.execute("DELETE FROM password_reset_tokens WHERE user_id = %s", (user_id,))
+
+        connection.commit()
+
+    session.clear()
+    flash("Your password has been reset successfully. Please log in.", "success")
+    return redirect(url_for("login"))
+
+
+
+
 
 
 

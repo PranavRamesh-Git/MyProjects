@@ -67,4 +67,19 @@ SELECT
 FROM user_books AS u
 JOIN books AS b
     ON b.book_id = u.book_id;
-	
+
+CREATE TABLE password_reset_tokens (
+    id BIGSERIAL PRIMARY KEY,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    token_hash CHAR(64) NOT NULL UNIQUE,
+
+    created_at TIMESTAMPTZ NOT NULL
+        DEFAULT NOW(),
+
+    expires_at TIMESTAMPTZ NOT NULL
+);
+

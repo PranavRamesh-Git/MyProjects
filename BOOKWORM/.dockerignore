@@ -1,0 +1,51 @@
+# Git
+.git/
+.gitignore
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.dockerexample
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+**/__pycache__/
+**/*.py[cod]
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# React and Node
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+dist/
+
+# IDE and operating system
+.vscode/
+.idea/
+**/.DS_Store
+__MACOSX/
+
+# Logs
+**/*.log
+logs/
+
+# Local databases
+**/*.sqlite3
+
+# Local data and uploads
+static/uploads/
+
+# Temporary and practice files
+temp.py
+trial.py
+prac.txt
+responses.txt

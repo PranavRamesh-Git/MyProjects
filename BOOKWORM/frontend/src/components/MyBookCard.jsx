@@ -3,7 +3,7 @@ function MyBookCard({book,onViewDetails,statusActions,shelfActions}) {
         <div className="book-card">
             <div className="img">
                 <img
-                    src={book.image_url ||  './NA.png'}
+                    src={book.image_url ||  "/static/images/NA.png"}
                     alt={`Cover of ${book.title || "Unknown book"}`}
                 />
             </div>

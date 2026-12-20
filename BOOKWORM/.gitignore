@@ -1,7 +1,8 @@
 # Secrets
 .env
 .env.*
-!.env_example
+!.env.example
+!.env.dockerexample
 temp.py
 tmdb_service.py
 flask sqlalchemy

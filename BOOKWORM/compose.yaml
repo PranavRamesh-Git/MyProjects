@@ -1,0 +1,63 @@
+services:
+  web:
+    build: .
+    image: bookworm:1.0
+    container_name: bookworm-web
+
+    ports:
+      - "8080:5000"
+    env_file:
+      - .env.docker
+
+    environment:
+      RATELIMIT_STORAGE_URI: redis://redis:6379/0
+      CACHE_REDIS_URL: redis://redis:6379/1
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  
+  db:
+    image: postgres:16
+    container_name: bookworm-db
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    
+    ports:
+      - "127.0.0.1:5433:5432"
+    
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: bookworm-redis
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+volumes:
+  postgres_data:
+    
+
+
+  
+
+
+
+
+

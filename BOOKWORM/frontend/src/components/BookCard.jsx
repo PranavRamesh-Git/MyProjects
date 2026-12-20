@@ -2,7 +2,7 @@ function BookCard({book,onViewDetails,shelfActions,isSaving=false}){
     return (
         <div className="book-card">
             <div className="img">
-                <img src={book.cover_url || './NA.png'} alt="Book cover"/>
+                <img src={book.cover_url || "/static/images/NA.png"} alt="Book cover"/>
             </div>
             <p>Title: { book.title || "Unknown" }</p>
             <p>Author: {book.authors?.join(" ,") || "NA"}</p>
