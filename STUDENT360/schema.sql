@@ -1,11 +1,11 @@
-CREATE TABLE class_section (
+CREATE TABLE IF NOT EXISTS  class_section (
 	class_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	class_name VARCHAR(10) NOT NULL UNIQUE	
 );
 
 
 
-CREATE TABLE subjects_choice (
+CREATE TABLE IF NOT EXISTS  subjects_choice (
 	subject_choice_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	sub1 VARCHAR(50) NOT NULL,
 	sub2 VARCHAR(50) NOT NULL, 
@@ -14,13 +14,13 @@ CREATE TABLE subjects_choice (
 	sub5 VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE subjects (
+CREATE TABLE IF NOT EXISTS  subjects (
 	subject_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	subject VARCHAR(50) NOT NULL UNIQUE
 );
 
 
-CREATE TABLE students (
+CREATE TABLE IF NOT EXISTS  students (
 	id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	full_name VARCHAR(50) NOT NULL UNIQUE,
 	roll_number VARCHAR(255) NOT NULL UNIQUE,
@@ -40,7 +40,7 @@ CREATE TABLE students (
 
 
 
-CREATE TABLE assessments (
+CREATE TABLE IF NOT EXISTS  assessments (
     assessment_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
     assessment_name VARCHAR(100) NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE assessments (
     )
 );
 
-CREATE TABLE marks (
+CREATE TABLE IF NOT EXISTS  marks (
     mark_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
     student_id BIGINT NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE marks (
 
 
 
-CREATE VIEW view_student_profiles AS
+CREATE OR REPLACE VIEW view_student_profiles AS
 SELECT
 	s.id as student_id,
 	s.full_name,
@@ -107,7 +107,7 @@ FROM students s
 JOIN class_section c
 	ON s.class_id = c.class_id
 JOIN subjects_choice sub
-	ON s.subject_choice_id = sub.subject_choice_id
+	ON s.subject_choice_id = sub.subject_choice_id;
 
 
 CREATE OR REPLACE VIEW view_assessments_subject AS
@@ -145,35 +145,38 @@ CREATE OR REPLACE VIEW view_student_marks
 	 JOIN view_student_profiles vsp ON vsp.student_id = m.student_id;
  
 
-CREATE OR REPLACE VIEW student_total_marks
- AS
- SELECT full_name,
-    round(sum(subject_percentage) / 500::numeric * 100::numeric, 2) AS total_percentage,
-    student_id,
-    class_name,
-	assessment_class
-   FROM subject_wise_marks
-  GROUP BY full_name, student_id, class_name,assessment_class
-  ORDER BY student_id, full_name;
-
-CREATE OR REPLACE VIEW subject_wise_marks
- AS
- SELECT s.full_name,
+CREATE OR REPLACE VIEW subject_wise_marks AS
+SELECT 
+    s.full_name,
     s.subject,
-    sum(s.marks_obtained) AS total_marks,
-    sum(s.max_marks) AS total_max_marks,
-    round(sum(s.marks_obtained) / sum(s.max_marks) * 100::numeric, 2) AS subject_percentage,
+    SUM(s.marks_obtained) AS total_marks,
+    SUM(s.max_marks) AS total_max_marks,
+    ROUND(SUM(s.marks_obtained) / SUM(s.max_marks) * 100::numeric, 2) AS subject_percentage,
     s.subject_id,
     s.student_id,
     v.class_name,
-	s.assessment_class
-   FROM view_student_marks s
-     JOIN view_student_profiles v ON s.student_id = v.student_id
-  GROUP BY s.full_name, s.student_id, s.subject_id, s.subject, v.class_name,s.assessment_class
-  ORDER BY s.student_id, s.full_name, s.subject_id;
+    s.assessment_class
+FROM view_student_marks s
+JOIN view_student_profiles v 
+    ON s.student_id = v.student_id
+GROUP BY 
+    s.full_name, s.student_id, s.subject_id,
+    s.subject, v.class_name, s.assessment_class
+ORDER BY s.student_id, s.full_name, s.subject_id;
 
 
-CREATE TABLE teachers (
+CREATE OR REPLACE VIEW student_total_marks AS
+SELECT 
+    full_name,
+    ROUND(SUM(subject_percentage) / 500::numeric * 100::numeric, 2) AS total_percentage,
+    student_id,
+    class_name,
+    assessment_class
+FROM subject_wise_marks
+GROUP BY full_name, student_id, class_name, assessment_class
+ORDER BY student_id, full_name;
+
+CREATE TABLE IF NOT EXISTS  teachers (
     teacher_id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username      VARCHAR(255) NOT NULL UNIQUE,
     fullname      VARCHAR(255) NOT NULL,

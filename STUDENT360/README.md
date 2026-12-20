@@ -29,6 +29,7 @@ Frontend	React, JavaScript, Vite, HTML, CSS
 Database	PostgreSQL, psycopg 3, SQL, views
 Authentication & Security	Flask sessions, Werkzeug password hashing, Flask-WTF CSRF
 Testing	pytest, Flask test client
+Containerization  Docker, Docker Compose, Gunicorn 
 Version Control	Git, GitHub
 
 ## OUTPUT SCREENSHOTS

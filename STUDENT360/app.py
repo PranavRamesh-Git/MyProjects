@@ -32,7 +32,9 @@ def csrf_token():
    })
 
 
-
+@app.route("/health")
+def health():
+   return {"status": "healthy"},200
 
 
 @app.route("/student360", methods=["GET","POST"])
@@ -411,7 +413,7 @@ def analytics_overall():
 
 
 if __name__ == "__main__":
-   app.run(host='0.0.0.0',debug=True)
+   app.run(host='0.0.0.0',port=5000)
 
 
 

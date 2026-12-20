@@ -1,0 +1,46 @@
+services:
+  web:
+    build: .
+    image: student360:1.0
+    container_name: student360-web
+
+    ports:
+      - "8080:5000"
+    env_file:
+      - .env
+    
+    depends_on:
+      db:
+        condition: service_healthy
+  
+  db:
+    image: postgres:16
+    container_name: student360-db
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    
+    ports:
+      - "127.0.0.1:5433:5432"
+    
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres_data:
+    
+
+
+  
+
+
+
+
+
