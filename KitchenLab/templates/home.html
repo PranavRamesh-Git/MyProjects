@@ -1,0 +1,512 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="header">
+    <div class="title">
+        <h1>KitchenLab</h1>
+        <p>Your Personal Cooking & Meal Planning Studio</p>
+    </div>
+    <nav class="navbar">
+        <a href="{{ url_for('my_cookbook') }}" class="nav-opt {% if section_name == 'my_cookbook' %} active {% endif %}">MY COOKBOOK</a>
+        <a href="{{ url_for('create_recipe') }}" class="nav-opt {% if section_name == 'create_recipe' %} active {% endif %}">ADD A RECIPE</a>
+        <a href="{{ url_for('discover_recipes') }}" class="nav-opt {% if section_name == 'discover_recipes' %} active {% endif %}">DISCOVER RECIPES</a>
+         <a href="{{ url_for('ai_recipes') }}" class="nav-opt {% if section_name == 'ai_recipes' %} active {% endif %}">KITCHEN LAB AI</a>
+    </nav>                             
+
+</header>
+<main>
+    <section id="cookbook-section" class="kitchenlab-page {% if section_name == 'my_cookbook' %}active{% endif %}">
+        <h2>MY COOKBOOK</h2>
+        <div class="import">
+
+            <h3>IMPORT RECIPES</h3>
+
+            <form method="POST" action="{{ url_for('import_recipes') }}" enctype="multipart/form-data">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="file" name="recipe_csv" accept=".csv" required>
+
+                <button type="submit">
+                    IMPORT CSV
+                </button>
+
+            </form>
+            <form method="POST"
+                class="ai-recipe-form"
+                action="{{ url_for('importAIRecipes') }}">
+
+                <input type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}">
+
+                <h3>IMPORT RECIPES USING AI</h3>
+
+                <textarea
+                    name="format_recipe"
+                    placeholder="Type or paste your recipe..."
+                    required></textarea>
+
+                <button type="submit" class="ask-ai-btn">
+                    ADD RECIPE TO COOKBOOK
+                </button>
+
+                <button type="reset">
+                    CLEAR
+                </button>
+
+                <div class="ai-loading">
+                    <div class="loading-spinner"></div>
+                    <h3>Importing your recipes...</h3>
+                    <p>KitchenLab AI is working on your request.</p>
+                </div>
+            </form>        
+        </div>        
+        <div class="searchFilters">
+            <form class="searchFilters" method="GET"  action="{{ url_for('my_cookbook') }}">
+                <div class="search">    
+                    <input id="search" name="search" placeholder="SEARCH recipes, cuisines..." type="text" value="{{ request.args.get('search','') }}">
+                </div>
+
+                <div class="filters">
+                    <div class="filter-dropdown">
+                        <button id="meal-category-btn" class="buttons" type="button">SELECT MEAL CATEGORY </button>
+
+                        <div id="meal-category-dropdown" class="dropdown">  
+                            {% for tag in categories %}
+                                <label>
+                                    <input type="checkbox" name="category" value="{{ tag }}" {% if tag in request.args.getlist('category') %} checked {% endif %}> {{ tag }}
+                                </label>
+                            {% endfor %}
+                        </div>  
+                    </div>
+                    <div class="filter-dropdown">
+                        <button id="meal-time-btn" class="buttons" type="button">SELECT MEAL TIME </button>
+
+                        <div id="meal-time-dropdown" class="dropdown">  
+                            {% for tag in meal_time %}
+                                <label>
+                                    <input type="checkbox" name="meal_time" value="{{ tag }}" {% if tag in request.args.getlist('meal_time') %} checked {% endif %}> {{ tag }}
+                                </label>
+                            {% endfor %}
+                        </div>  
+                    </div>
+                    <div class="filter-dropdown" >
+                        <button id="cuisine-btn" class="buttons" type="button">SELECT CUISINE</button>
+
+                        <div id="cuisine-dropdown" class="dropdown">
+                            {% for cuisine in cuisines %}
+                                <label>
+                                    <input type="checkbox" name="cuisine" value="{{ cuisine }}" {% if cuisine in request.args.getlist('cuisine') %} checked {% endif %}> {{ cuisine }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="myfavsFilter">
+                        <label>
+                            <input type="checkbox" name="myfav" value="myfavSelected" {% if request.args.get('myfav') == 'myfavSelected' %} checked {% endif %}> My Favourites
+                        </label>                    
+                    </div>
+
+                    <div>
+                        <select name="orderby" id="orderby">
+                            <option value="">ORDER BY</option>
+                            <option value="calories" {% if request.args.get('orderby') == 'calories' %} selected {% endif %}>
+                                calories LOW TO HIGH
+                            </option>
+                            <option value="time" {% if request.args.get('orderby') == 'time' %} selected {% endif %}>
+                                PREP TIME LOW TO HIGH
+                            </option>
+
+                            <option value="added_time_new" {% if request.args.get('orderby') == 'added_time_new' %} selected {% endif %}>
+                                LATEST ADDED
+                            </option>
+                            <option value="added_time_old" {% if request.args.get('orderby') == 'added_time_old' %} selected {% endif %}>
+                                EARLIEST ADDED
+                            </option>                        
+                        </select>
+                    </div>
+
+                    <div class="applySearch">
+                        <button id="submit" type="submit">SUBMIT</button>
+                        <button id="clear" type="button">CLEAR</button>
+                    </div>
+                </div>
+            </form>                
+
+        </div>
+        <div class="bulk-actions">
+
+            <label>
+                <input type="checkbox" id="select-all-recipes">
+                SELECT ALL
+            </label>
+
+            <span id="selected-count">0 selected</span>
+
+            <button type="button" id="bulk-delete-btn" disabled>
+                DELETE SELECTED
+            </button>
+            <button type="button" id="clear-selection">
+                CLEAR SELECTION
+            </button>            
+
+        </div>     
+        <div class="recipe-grid">
+            {% for recipe in all_recipes %}
+                <div class="recipe-card">
+                    <label class="recipe-selection">
+                        <input type="checkbox" class="recipe-checkbox" value="{{ recipe._id }}">
+                        Select Recipe
+                    </label>                    
+                    <h3>{{ recipe.name }}</h3>
+                    <div class="recipe-info">
+                        <div class="info-row">
+                            <span>CUISINE</span>
+                            <strong>{{ recipe.cuisine or "NA" }}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>CALORIES</span>
+                            <strong>{{ recipe.calories_per_serving | default("NA") }} kcal</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>COOKING TIME</span>
+                            <strong>{{ recipe.total_time_minutes | default("NA") }} mins</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>SERVINGS</span>
+                            <strong>{{ recipe.servings | default("NA") }}</strong>
+                        </div>
+                    </div>
+                    <div class="recipe-tags">
+
+                        {% for category in recipe.meal_category %}
+                            <span class="tag">{{ category }}</span>
+                        {% endfor %}
+
+                        {% for category in recipe.meal_time %}
+                            <span class="tag meal-tag">{{ category }}</span>
+                        {% endfor %}
+
+                    </div>
+
+                    <button class="view-recipe" data-id="{{ recipe._id }}" data-name = "{{ recipe.name }}" data-instructions ='{{ recipe.instructions| tojson }}'  data-ingredients = '{{ recipe.ingredients| tojson }}' data-external_recipes='{{ external_recipes | tojson }}' data-source="cookbook" type="button">
+                        VIEW RECIPE
+                    </button>
+
+                </div>
+
+            {% else %}
+
+                <p class="no-recipes">No recipes found.</p>
+
+            {% endfor %}
+
+        </div>
+        {% if page is defined and total_pages is defined and total_recipes > 0 %}
+
+            <div class="pagination">
+
+                <button class="page-btn" data-page="{{ page - 1 }}" type="button" {% if page <= 1 %} disabled {% endif %}>
+                    PREV
+                </button>
+
+                <span>{{ page }} of {{ total_pages }}</span>
+
+                <button class="page-btn" data-page="{{ page + 1 }}" type="button" {% if page >= total_pages %} disabled {% endif %}>
+                    NEXT
+                </button>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section id="create-recipe-section" class="kitchenlab-page {% if section_name == 'create_recipe' %}active{% endif %}">
+        <h2>CREATE A RECIPE</h2>
+        <form method="POST" action="{{ url_for('create_recipe') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+            <label for="name">ENTER NAME</label>
+
+            <input id="name" name="recipe-name" class="field" type="text" required>
+
+            <label for="cuisine">SELECT CUISINE</label>
+
+            <select name="recipe-cuisine" id="cuisine">
+                <option value="">SELECT CUISINE</option>
+
+                {% for cuisine in cuisines %}
+                    <option value="{{ cuisine }}">{{ cuisine }}</option>
+                {% endfor %}
+            </select>
+
+            <input name="new-cuisine" class="field" type="text" placeholder="ADD A NEW CUISINE">
+                     
+            <label for="difficulty_level">SELECT DIFFICULTY LEVEL</label>
+            <select name="difficulty_level"> 
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+
+            <div class="form-group">
+                <button id="meal-category-formbtn" class="buttons" type="button">SELECT MEAL CATEGORY </button>
+                <div id="meal-category-dropdown-form" class="dropdown">  
+                    {% for tag in categories %}
+                        <label>
+                            <input type="checkbox" name="category" value="{{ tag }}"> {{ tag }}
+                        </label>
+                    {% endfor %}
+                </div> 
+                <div class="new-tag">
+                    <input type="text"  id="new-category" placeholder="ADD A NEW CATEGORY">
+                    <button id="add-category" type="button">+ ADD</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+
+                <div class="filter-dropdown">
+
+                    <button id="meal-time-formbtn" class="buttons" type="button">
+                        SELECT MEAL TIME
+                    </button>
+
+                    <div id="meal-time-dropdown-form" class="dropdown">
+                        {% for tag in meal_time %}
+                            <label>
+                                <input type="checkbox" name="meal_time" value="{{ tag }}">
+                                {{ tag }}
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="new-tag">
+                    <input type="text" id="new-meal-time"
+                        placeholder="ADD NEW MEAL TIME TAG">
+
+                    <button type="button" id="add-meal-time">
+                        + ADD MEAL TIME
+                    </button>
+                </div>
+
+            </div>
+            <label for="servings">Number of servings : 
+                <input type="number" min="1" name="servings">
+            </label>
+            <label for="recipe_by">Recipe BY :    
+                <input type="text" name="recipe_by">
+            </label> 
+            <label for="calories">CALORIES PER SERVING :
+                <input type="number" min="0" name="calories">
+            </label>
+            <label for="total_time_minutes">TOTAL TIME IN MINUTES</label>
+
+            <input type="number" min="0" id="total_time_minutes" name="total_time_minutes">
+            <label for="fridge_life_days">FRIDGE LIFE DAYS:    
+                <input type="number" min="0" name="fridge_life_days">
+            </label>
+
+            <label>FREEZER FRIENDLY</label>
+
+            <label>
+                <input type="radio" name="freezer_friendly" value="True">
+                YES
+            </label>
+
+            <label>
+                <input type="radio" name="freezer_friendly" value="False">
+                NO
+            </label>
+            <label><input type="checkbox" name="is_favourite" value=True>IS FAVOURITE ??</label>
+            <label><input type="checkbox" name="is_my_recipe" value=True>MY RECIPE ??</label>
+            <div class="form-group">
+                <h3>INGREDIENTS</h3>
+
+                <div id="ingredients-container">
+
+                </div>
+
+                <button type="button" id="add-ingredient" class="button">ADD INGREDIENT</button>
+            </div>
+
+            <div class="form-group">
+                <h3>INSTRUCTIONS</h3>
+                <div id="instructions-container">
+
+                </div>
+
+                <button type="button" id="add-instruction" class="button">ADD INSTRUCTION</button>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">SAVE RECIPE</button>
+                <button type="reset">CLEAR</button>
+            </div>                                                           
+        </form>
+
+    </section> 
+    <section id="discover-section" class="kitchenlab-page {% if section_name == 'discover_recipes' %}active{% endif %}">
+
+        <h2>DISCOVER RECIPES</h2>
+
+        <form class="searchFilters" method="GET" action="{{ url_for('discover_recipes') }}">
+            <div class="search">
+                <input id="search-newrecipe" name="search_new"
+                    placeholder="Search for recipes..." type="text"
+                    value="{{ request.args.get('search_new','') }}">
+            </div>
+
+            <div class="applySearch">
+                <button id="submit-discover" type="submit">SEARCH</button>
+                <button id="clear-discover" type="button">CLEAR</button>
+            </div>
+        </form>
+        <div class="recipe-grid">
+            {% for recipe in discovered_recipes %}
+                <div class="recipe-card">
+                    <h3>{{ recipe.name }}</h3>
+                    <div class="recipe-info">
+                        <div class="info-row">
+                            <span>CUISINE</span>
+                            <strong>{{ recipe.cuisine or "NA" }}</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>CALORIES</span>
+                            <strong>{{ recipe.caloriesPerServing | default("NA") }} kcal</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>COOKING TIME</span>
+                            <strong>{{ recipe.cookTimeMinutes | default("NA") }} mins</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>SERVINGS</span>
+                            <strong>{{ recipe.servings | default("NA") }}</strong>
+                        </div>
+                    </div>
+                    <div class="recipe-tags">
+
+                        {% for category in recipe.tags %}
+                            <span class="tag">{{ category }}</span>
+                        {% endfor %}
+
+                        {% for category in recipe.mealType %}
+                            <span class="tag meal-tag">{{ category }}</span>
+                        {% endfor %}
+
+                    </div>
+
+                    <button class="view-recipe" data-id="{{ recipe.id }}" data-source="dummyjson" data-name = "{{ recipe.name }}" data-instructions ='{{ recipe.instructions| tojson }}'  data-ingredients = '{{ recipe.ingredients| tojson }}' data-external_recipes='{{ external_recipes | tojson }}' type="button">
+                        VIEW RECIPE
+                    </button>
+
+                    <button class="add-recipe" data-id='{{ recipe.id }}' type="button">{% if recipe.id in external_recipes %} ON COOKBOOK {% else %} + ADD TO COOKBOOK {% endif %}</button>
+
+                </div>
+            {% else %}
+                <p class="no-recipes">NO RECIPES FOUND</p>
+            {% endfor %}
+        </div>
+        {% if page is defined and total_pages is defined and total_recipes > 0 %}
+
+            <div class="pagination">
+
+                <button class="page-btn" data-page="{{ page - 1 }}" type="button" {% if page <= 1 %} disabled {% endif %}>
+                    PREV
+                </button>
+
+                <span>{{ page }} of {{ total_pages }}</span>
+
+                <button class="page-btn" data-page="{{ page + 1 }}" type="button" {% if page >= total_pages %} disabled {% endif %}>
+                    NEXT
+                </button>
+
+            </div>
+
+        {% endif %}     
+    </section>
+    <section id="ai-recipes-section" class="kitchenlab-page {% if section_name == 'ai_recipes' %}active{% endif %}">
+
+        <h2>KITCHENLAB AI</h2>
+
+        <form method="POST" class="ai-recipe-form" action="{{ url_for('ai_recipes') }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <input type="hidden" name="mode" value="generate">
+
+            <textarea
+                name="ask_ai"
+                placeholder="Describe a recipe..."
+                required>{{ ai_search or '' }}</textarea>
+
+            <button type="submit" class="ask-ai-btn">
+                ASK KITCHENLAB AI
+            </button>
+
+            <button type="button" id="clear-ai-btn">
+                CLEAR
+            </button>
+
+            <div class="ai-loading">
+                <div class="loading-spinner"></div>
+                <h3>Preparing your recipes...</h3>
+                <p>KitchenLab AI is working on your request.</p>
+            </div>
+
+        </form>
+        <div id="ai-loading" class="ai-loading">
+            <div class="loading-spinner"></div>
+            <h3>Preparing your recipes...</h3>
+            <p>KitchenLab AI is working on your request.</p>
+        </div>        
+        {% if ai_recipes_list %}
+
+            <div class="recipe-grid">
+
+                {% for recipe in ai_recipes_list %}
+
+                    <div class="recipe-card">
+
+                        <h3>{{ recipe.name }}</h3>
+
+                        <p>{{ recipe.cuisine }}</p>
+
+                        <p>{{ recipe.difficulty }}</p>
+
+                        <p>Servings: {{ recipe.servings }}</p>
+
+                        <button type="button" class="view-ai-recipe" data-id="ai-{{ recipe.name }}-{{ loop.index }}" data-ingredients='{{ recipe.ingredients | tojson }}' data-instructions='{{ recipe.instructions | tojson }}' data-name="{{ recipe.name }}" data-source="KitchenLabAI" data-recipe='{{ recipe| tojson }}' >
+                            VIEW RECIPE
+                        </button>
+                        <button type="button" class="add-ai-recipe" data-recipe='{{ recipe| tojson }}' data-source="KitchenLabAI" >
+                            ADD TO COOKBOOK
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}        
+    </section>
+    <div class="modal-overlay" id="modal-overlay">
+        <div id="modal">
+            <button class="close-modal" id="close-modal" type="button">
+                CLOSE
+            </button>
+
+            <div class="modal-container" id="modal-container">
+            </div>
+        </div>
+
+    </div>
+   
+   
+</main>
+
+
+
+{% endblock %}

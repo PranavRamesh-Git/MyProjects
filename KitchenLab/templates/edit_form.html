@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<main>
+    <section id="add-recipe-section" class="kitchenlab-page active">
+        <h2>EDIT RECIPE — {{ recipe.name }}</h2>
+        <form class="recipe-form" method="POST" action="{{ url_for('edit_recipe', recipe_id=recipe._id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+            <label for="name">ENTER NAME</label>
+
+            <input id="name" name="recipe-name" class="field" type="text" value="{{ recipe.name }}">
+
+            <label for="cuisine">SELECT CUISINE</label>
+
+            <select name="recipe-cuisine" id="cuisine">
+                <option value="">SELECT CUISINE</option>
+
+                {% for cuisine in cuisines %}
+                    <option value="{{ cuisine }}" {% if cuisine == recipe.cuisine %} selected {% endif %}>{{ cuisine }}</option>
+                {% endfor %}
+            </select>
+
+            <input name="new-cuisine" class="field" type="text" placeholder="ADD A NEW CUISINE">
+                    
+            <label for="difficulty_level">SELECT DIFFICULTY LEVEL</label>
+            <select name="difficulty_level">
+                {% for level in ["Beginner", "Intermediate", "Advanced"] %}
+                    <option value="{{ level }}"
+                            {% if level == recipe.difficulty %} selected {% endif %}>
+                        {{ level }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <div class="form-group">
+                <div class="filter-dropdown">
+                    <button id="meal-category-formbtn" class="buttons" type="button">SELECT MEAL CATEGORY </button>
+                    <div id="meal-category-dropdown-form" class="dropdown">  
+                        {% for tag in categories %}
+                            <label>
+                                <input type="checkbox" name="category" value="{{ tag }}" {% if tag in recipe.meal_category %} checked {% endif %}> {{ tag }}
+                            </label>
+                        {% endfor %}
+                    </div> 
+                </div>
+                <div class="new-tag">
+                    <input type="text"  id="new-category" placeholder="ADD A NEW CATEGORY">
+                    <button id="add-category" type="button">+ ADD</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="filter-dropdown">
+                    <button id="meal-time-formbtn" class="buttons" type="button">
+                        SELECT MEAL TIME
+                    </button>
+                    <div id="meal-time-dropdown-form" class="dropdown">
+                        {% for tag in meal_time %}
+                            <label>
+                                <input type="checkbox" name="meal_time" value="{{ tag }}" {% if tag in recipe.meal_time %} checked {% endif %}>
+                                {{ tag }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="new-tag">
+                    <input type="text" id="new-meal-time"
+                        placeholder="ADD NEW MEAL TIME TAG">
+
+                    <button type="button" id="add-meal-time">
+                        + ADD MEAL TIME
+                    </button>
+                </div>
+            </div>
+
+            <label for="servings">Number of servings : 
+                <input type="number" min="1" name="servings" value="{{ recipe.servings if recipe.servings  is not none else '' }}">
+            </label>
+            <label for="recipe_by">Recipe BY :    
+                <input type="text" name="recipe_by" value="{{ recipe.recipe_from or '' }}">
+            </label> 
+            <label for="calories">CALORIES PER SERVING :
+                <input type="number" min="0" name="calories" value="{{ recipe.calories_per_serving if recipe.calories_per_serving is not none else '' }}">
+            </label>
+            <label for="total_time_minutes">TOTAL TIME IN MINUTES</label>
+
+            <input type="number" min="0" id="total_time_minutes" name="total_time_minutes" value="{{ recipe.total_time_minutes if recipe.total_time_minutes is not none else '' }}">
+            <label for="fridge_life_days">FRIDGE LIFE DAYS:    
+                <input type="number" min="0" name="fridge_life_days" value="{{ recipe.fridge_life_days if recipe.fridge_life_days is not none else '' }}">
+            </label>
+
+            <label>FREEZER FRIENDLY</label>
+
+            <label>
+                <input type="radio" name="freezer_friendly" value="True" {% if recipe.freezer_friendly is sameas true %} checked {% endif %}>
+                YES
+            </label>
+
+            <label>
+                <input type="radio" name="freezer_friendly" value="False" {% if recipe.freezer_friendly is sameas false  %} checked {% endif %}>
+                NO
+            </label>
+            <label><input type="checkbox" name="is_favourite" value=True {% if recipe.is_favourite %} checked {% endif %}>IS FAVOURITE ??</label>
+            <label><input type="checkbox" name="is_my_recipe" value=True {% if recipe.is_my_recipe %} checked {% endif %}>MY RECIPE ??</label>
+            <div class="form-group">
+                <h3>INGREDIENTS</h3>
+
+                <div id="ingredients-container">
+                    {% for ingredient in recipe.ingredients %}
+                        <div class="ingredient-row">
+                            <input name="ingredient-name" type="text" placeholder="Ingredient name" value="{{ ingredient.name }}">
+
+                            <input name="ingredient-specification" type="text" placeholder="Specification" value="{{ ingredient.specification or '' }}">
+
+                            <input name="ingredient-quantity" type="number" min="0" step="any" placeholder="Quantity" value="{{ ingredient.quantity if ingredient.quantity is not none else '' }}">
+
+                            <input name="ingredient-unit" type="text"  placeholder="Unit" value="{{ ingredient.unit or '' }}">
+
+                            <button class="add-ingredient-below" type="button">
+                                + ADD BELOW
+                            </button>                            
+                            <button class="remove-field" type="button">
+                                REMOVE
+                            </button>
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <button type="button" id="add-ingredient" class="button">ADD INGREDIENT</button>
+            </div>
+
+            <div class="form-group">
+                <h3>INSTRUCTIONS</h3>
+                <div id="instructions-container">
+                    {% for instruction in recipe.instructions %}
+                        <div class="instruction-row">
+                            <textarea name="instructions" placeholder="Enter cooking instruction" required>{{ instruction }}</textarea>
+                            <button class="add-instruction-below" type="button">
+                                + ADD BELOW
+                            </button>
+                            <button class="remove-field" type="button">
+                                REMOVE
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <button type="button" id="add-instruction" class="button">ADD INSTRUCTION</button>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">UPDATE RECIPE</button>
+                <button type="reset">RESET</button>
+                <a href="{{ url_for('my_cookbook') }}">CANCEL</a>
+            </div>                                                         
+        </form>
+    </section>
+</main>    
+
+{% endblock %}

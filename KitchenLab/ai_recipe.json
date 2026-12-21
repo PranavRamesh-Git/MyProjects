@@ -1,0 +1,78 @@
+{
+    "name": "classic butterscotch blondies",
+    "cuisine": "american",
+    "difficulty": "Beginner",
+    "meal_category": [
+        "dessert",
+        "comfort-meal"
+    ],
+    "meal_time": [
+        "snack"
+    ],
+    "recipe_from": null,
+    "servings": 16,
+    "calories_per_serving": 220,
+    "total_time_minutes": 35,
+    "fridge_life_days": 5,
+    "freezer_friendly": true,
+    "ingredients": [
+        {
+            "name": "butter",
+            "specification": "melted",
+            "quantity": 0.5,
+            "unit": "cup"
+        },
+        {
+            "name": "brown sugar",
+            "specification": "packed",
+            "quantity": 1.0,
+            "unit": "cup"
+        },
+        {
+            "name": "egg",
+            "specification": "large",
+            "quantity": 1.0,
+            "unit": "pieces"
+        },
+        {
+            "name": "vanilla extract",
+            "specification": null,
+            "quantity": 1.0,
+            "unit": "tsp"
+        },
+        {
+            "name": "all-purpose flour",
+            "specification": null,
+            "quantity": 1.0,
+            "unit": "cup"
+        },
+        {
+            "name": "salt",
+            "specification": null,
+            "quantity": 0.5,
+            "unit": "tsp"
+        },
+        {
+            "name": "baking powder",
+            "specification": null,
+            "quantity": 0.5,
+            "unit": "tsp"
+        },
+        {
+            "name": "chocolate chips",
+            "specification": "semi-sweet",
+            "quantity": 0.5,
+            "unit": "cup"
+        }
+    ],
+    "instructions": [
+        "Preheat your oven to 175 degrees celsius and line an 8x8 inch baking pan with parchment paper.",
+        "In a medium bowl, whisk together the melted butter and brown sugar until smooth.",
+        "Add the egg and vanilla extract to the butter mixture and beat until slightly pale and well combined.",
+        "Fold in the all-purpose flour, salt, and baking powder until just combined and no flour pockets remain.",
+        "Gently stir in the chocolate chips.",
+        "Spread the batter evenly into the prepared baking pan.",
+        "Bake for 20 to 25 minutes or until the edges are golden and a toothpick inserted into the center comes out with a few moist crumbs.",
+        "Allow the blondies to cool completely in the pan before slicing into squares."
+    ]
+}
