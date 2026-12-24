@@ -1,0 +1,33 @@
+{% extends "orgview/base.html" %}
+
+{% block content %}
+
+<main>
+
+    <div class="form-container">
+
+        <h2>EDIT EMPLOYEE DETAILS</h2>
+
+        <p>{{ employee.name }}</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="form-actions">
+
+                <button type="submit">SAVE CHANGES</button>
+
+                <a href="{% url 'emp_page' %}">CANCEL</a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+{% endblock %}

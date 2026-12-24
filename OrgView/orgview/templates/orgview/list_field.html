@@ -1,0 +1,59 @@
+<div class="list-field"
+     data-field-name="{{ widget.name }}">
+
+    <div class="list-container">
+
+        {% for value in widget.value %}
+
+            <div class="list-row">
+
+                <input
+                    type="text"
+                    name="{{ widget.name }}"
+                    value="{{ value }}"
+                    placeholder="Enter details"
+                    aria-label="{{ widget.name }}">
+
+                <button
+                    type="button"
+                    class="remove-line"
+                    aria-label="Remove line">
+
+                    −
+
+                </button>
+
+            </div>
+
+        {% empty %}
+
+            <div class="list-row">
+
+                <input
+                    type="text"
+                    name="{{ widget.name }}"
+                    placeholder="Enter details"
+                    aria-label="{{ widget.name }}">
+
+                <button
+                    type="button"
+                    class="remove-line"
+                    aria-label="Remove line">
+
+                    −
+
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <button type="button" class="add-line">
+
+        + ADD LINE
+
+    </button>
+
+</div>

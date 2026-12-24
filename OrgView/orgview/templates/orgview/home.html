@@ -1,0 +1,604 @@
+{% extends 'orgview/base.html' %}
+{% load static %}
+{% block content %}
+<header>
+    <div class="header-title">
+        <div class="title">
+            <h1>NORTHWIND</h1>
+            <h2>Org-View| Employee & Organization Intelligence Portal</h2>
+        </div>
+    </div>
+    <nav class="navbar">
+        <a href="{% url 'emp_page' %}" class="nav-opt {% if section_name == 'employees' %} active {% endif %}">EMPLOYEES</a>
+        <a href="{% url 'openPositions_page' %}" class="nav-opt {% if section_name == 'openPositions' %} active {% endif %}">OPEN POSITIONS</a>
+        <a href="{% url 'jobResponses_page' %}" class="nav-opt {% if section_name == 'jobResponses' %} active {% endif %}">JOB RESPONSES</a>
+        <a href="{% url 'analytics_page' %}" class="nav-opt {% if section_name == 'analytics-section' %} active {% endif %}">ANALYTICS</a>
+        <form method="POST" action="{% url 'logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="nav-opt">
+                LOGOUT
+            </button>
+
+        </form>
+    </nav>
+</header>
+<main>
+    {% if section_name == 'employees' %}
+        <section id="employees-section" class="page-section open">
+            <h2>EMPLOYEES AT NORTHWIND</h2>
+            <form method="GET" action="{% url 'home_page' %}">
+
+                <div class="search-filters">
+
+                    <div class="search">
+
+                        <input name="search"
+                            id="search"
+                            placeholder="Search ...."
+                            value="{{ request.GET.search }}">
+
+                    </div>
+
+                    <div class="filters">
+
+                        <!-- DEPARTMENT -->
+
+                        <select class="department-filter"
+                                id="department-filter"
+                                name="department">
+
+                            <option value="">ALL DEPARTMENTS</option>
+
+                            {% for dept in depts %}
+
+                                <option value="{{ dept.id }}"
+                                    {% if request.GET.department == dept.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ dept.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+
+                        <!-- DESIGNATION -->
+
+                        <select class="designation-filter"
+                                id="designation-filter"
+                                name="designation">
+
+                            <option value="">ALL DESIGNATIONS</option>
+
+                            {% for p in positions %}
+
+                                <option value="{{ p.id }}"
+                                    {% if request.GET.designation == p.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ p.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+
+                        <!-- LOCATION -->
+
+                        <select class="location-filter"
+                                id="location-filter"
+                                name="location">
+
+                            <option value="">ALL LOCATIONS</option>
+
+                            {% for location in locations %}
+
+                                <option value="{{ location.id }}"
+                                    {% if request.GET.location == location.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ location.city }}, {{ location.country }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <!-- TEAM -->
+                        <select class="team-filter"
+                                id="team-filter"
+                                name="team">
+
+                            <option value="">ALL TEAMS</option>
+
+                            {% for team in teams %}
+
+                                <option value="{{ team.id }}"
+                                    {% if request.GET.team == team.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ team.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>                        
+
+                        <!-- SORTING -->
+
+                        <select class="sort" id="sort" name="sort">
+
+                            <option value="name"
+                                {% if request.GET.sort == "name" %}
+                                    selected
+                                {% endif %}>
+                                NAME ASCENDING
+                            </option>
+
+                            <option value="-name"
+                                {% if request.GET.sort == "-name" %}
+                                    selected
+                                {% endif %}>
+                                NAME DESCENDING
+                            </option>
+
+                            <option value="joining_date"
+                                {% if request.GET.sort == "joining_date" %}
+                                    selected
+                                {% endif %}>
+                                SENIORITY HIGH TO LOW
+                            </option>
+
+                            <option value="-joining_date"
+                                {% if request.GET.sort == "-joining_date" %}
+                                    selected
+                                {% endif %}>
+                                SENIORITY LOW TO HIGH
+                            </option>
+
+                        </select>
+
+
+                        <!-- EMPLOYMENT STATUS -->
+
+                        <select class="emplymentstatus"
+                                id="employmentstatus"
+                                name="status">
+
+                            <option value="">ALL EMPLOYEES</option>
+
+                            <option value="active"
+                                {% if request.GET.status == "active" %}
+                                    selected
+                                {% endif %}>
+                                ACTIVE
+                            </option>
+
+                            <option value="inactive"
+                                {% if request.GET.status == "inactive" %}
+                                    selected
+                                {% endif %}>
+                                NOT ACTIVE
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="buttons">
+
+                    <button id="applyEmp" type="submit">
+                        SEARCH
+                    </button>
+
+                    <a href="{% url 'home_page' %}">
+                        CLEAR
+                    </a>
+
+                </div>
+
+            </form>
+            <div class="buttons">
+                <button id="add-emp" type="button" class="add-emp">
+                    ADD EMPLOYEE
+                </button>
+            </div>            
+            <div id="employeeProfileContainer">
+                {% for emp in employees %}
+                    <div class="employee-card">
+
+                        <p>NAME: {{ emp.name }}</p>
+
+                        <p>JOB TITLE: {{ emp.designation.name }}</p>
+
+                        <p>DEPARTMENT: {{ emp.department.name }}</p>
+
+                        <p>TEAM: {{ emp.team.name|default:emp.department.name }}</p>
+
+                        <p>MANAGER: {{ emp.manager.name|default:"SELF" }}</p>
+                        <p>
+                            EMPLOYEE STATUS:
+
+                            {% if emp.is_active %}
+                                <span class="status-active">ACTIVE</span>
+                            {% else %}
+                                <span class="status-inactive">NOT ACTIVE</span>
+                            {% endif %}
+                        </p>
+
+                        <button class="view-profile" data-id="{{ emp.id }}">VIEW PROFILE</button>
+
+                    </div>
+
+                {% empty %}
+                    <p>No employees found.</p>
+                {% endfor %}
+            </div>
+            <div class="pagination">
+
+                {% if is_paginated %}
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="{% querystring page=page_obj.previous_page_number %}">
+                            PREV
+                        </a>
+
+                    {% endif %}
+
+                    <span>
+                        Page {{ page_obj.number }} of {{ paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+
+                        <a href="{% querystring page=page_obj.next_page_number %}">
+                            NEXT
+                        </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+        </section>
+    {% elif section_name == 'openPositions' %} 
+        <section id="openPositions-section" class="page-section open">
+            <h2>OPEN POSITIONS AT NORTHWIND</h2>
+            <form method="GET" action="{% url 'openPositions_page' %}">
+                <div class="search-filters">
+                    <div class="filters">
+                        <select class="status" id="status" name="status">
+                            <option value="">ALL JOB STATUS</option>
+                            <option value="on_hold" {% if request.GET.status == 'on_hold' %} selected {% endif %}>ON HOLD</option>
+                            <option value="open" {% if request.GET.status == 'open' %} selected {% endif %}>OPEN</option>
+                            <option value="closed" {% if request.GET.status == 'closed' %} selected {% endif %}>CLOSED</option>
+                        </select>
+                        <!-- DEPARTMENT -->
+
+                        <select class="department-filter" id="department-filter" name="department">
+                            <option value="">ALL DEPARTMENTS</option>
+                            {% for dept in depts %}
+                                <option value="{{ dept.id }}"
+                                    {% if request.GET.department == dept.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ dept.name }}
+                                </option>
+
+                            {% endfor %}
+                        </select>
+                        <select class="designation-filter"
+                                id="designation-filter"
+                                name="designation">
+
+                            <option value="">ALL DESIGNATIONS</option>
+
+                            {% for p in positions %}
+
+                                <option value="{{ p.id }}"
+                                    {% if request.GET.designation == p.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ p.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                        <select class="team-filter"
+                                id="team-filter"
+                                name="team">
+
+                            <option value="">ALL TEAMS</option>
+
+                            {% for team in teams %}
+
+                                <option value="{{ team.id }}"
+                                    {% if request.GET.team == team.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ team.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                        <div class="skills-filter" id="skills-filter">
+
+                            <button class="skills-btn" id="skills-btn" type="button">
+
+                                FILTER BY SKILLS
+
+                                {% if selected_skills %}
+                                    ({{ selected_skills|length }})
+                                {% endif %}
+
+                            </button>
+
+                            <div class="skills-options" id="skills-container">
+
+                                {% for skill in skills %}
+
+                                    <label for="skill-{{ skill.id }}">
+
+                                        <input type="checkbox" id="skill-{{ skill.id }}" name="skill" value="{{ skill.id }}"
+                                            {% if skill.id|stringformat:"s" in selected_skills %}
+                                                checked
+                                            {% endif %}>
+
+                                        {{ skill.name }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>                 
+                        <select class="location-filter" id="location-filter" name="location">
+                            <option value="">ALL LOCATIONS</option>
+                            {% for location in locations %}
+                                <option value="{{ location.id }}"
+                                    {% if request.GET.location == location.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ location.city }}, {{ location.country }}
+
+                                </option>
+
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button id="applyOpn" type="submit">
+                        SEARCH
+                    </button>
+
+                    <a href="{% url 'openPositions_page' %}">
+                        CLEAR
+                    </a>
+                </div>
+            </form> 
+            <div class="buttons">
+                <button id="add-jobpost" type="button" class="add-jobpost">
+                    ADD JOB-OPENING
+                </button>
+            </div>                    
+            <div class="openPositionsContainer" id="openPositionsContainer">
+                {% for job in openings %}
+                    <div class="jobPost-card">
+                        <p>JOB TITLE: {{ job.title }}</p>
+                        <p>DEPARTMENT: {{ job.department.name }}</p>
+                         <p>TEAM: {{ job.team.name }}</p>
+                        <p>LOCATION : {{ job.location.city }},{{ job.location.country }}</p>
+                        <p>STATUS: {{ job.status }}</p>
+                        {% if job.status == "open" %}
+                            <a href="{% url 'job_application' job.id %}" class="apply-job">APPLY</a>
+                        {% endif %}                        
+                        <p>LAST DATE TO APPLY : {{ job.closing_date }}</p>
+                        <button class="view-desc" data-id="{{ job.id }}">VIEW DESCRIPTION</button>
+                    </div>
+
+                {% empty %}
+                    <p>No OPENINGS .</p>
+                {% endfor %}          
+            </div>
+            <div class="pagination">
+                {% if is_paginated %}
+
+                    {% if page_obj.has_previous %}
+                        <a href="{% querystring page=page_obj.previous_page_number %}">PREV</a>
+                    
+                    {% endif %}
+
+                    <span>PAGE : {{ page_obj.number}} of {{ paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+
+                        <a href="{% querystring page=page.obj.next_page_number %}">NEXT</a>
+                    {% endif %}
+
+                {% endif %}
+            </div>
+
+        </section>
+    {% elif section_name == 'jobResponses' %} 
+
+    <section id="job-responses-section" class="page-section open">
+        <h2>JOB APPLICATION RESPONSES</h2>
+
+        <div class="response-folders">
+            {% for job in jobs %}
+                <a href="{% url 'job_responses' job.id %}" class="response-folder">
+                    <span class="folder-icon">📁</span>
+                    <h3>{{ job.title }}</h3>
+                    <p>JOB ID: {{ job.id }}</p>
+                    <p>{{ job.department.name }}</p>
+                    <p>{{ job.location.city }}</p>
+                    <p>{{ job.response_count }} RESPONSES</p>
+                </a>
+            {% empty %}
+                <p>No job openings found.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+                
+    {% elif section_name == 'analytics-section' %}
+        <section id="analytics-section" class="page-section open">
+
+            <h2>ORGANIZATION ANALYTICS - {{ locationSelected |upper }} </h2>
+
+            <nav class="location-navbar">
+
+                <a href="{% url 'analytics_page' %}"
+                class="analytics-nav-opt
+                {% if selectedLocation == '' %}active{% endif %}">
+
+                    ALL LOCATIONS
+
+                </a>
+
+                {% for location in Locations %}
+
+                    <a href="{% url 'analytics_page' %}?location={{ location.id }}"
+
+                    class="analytics-nav-opt
+                    {% if selectedLocation == location.id|stringformat:'s' %}
+                        active
+                    {% endif %}">
+
+                        {{ location.city }}
+
+                    </a>
+
+                {% endfor %}
+
+            </nav>
+
+            <div class="charts-container">
+
+         
+                <div class="chart-card">
+
+                    <h3>Employees by TEAM</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="teamChart"></canvas>
+                    </div>
+
+                </div>
+                {{ empTeamLabels|json_script:"emp-team-labels" }} 
+                {{ empTeamTotal|json_script:"emp-team-totals" }} 
+
+                <div class="chart-card">
+
+                    <h3>Employees by Department</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+
+                </div> 
+                {{ empDeptLabels|json_script:"emp-dept-labels" }} 
+                {{ empDeptTotal|json_script:"emp-dept-totals" }} 
+                                        
+                <div class="chart-card">
+
+                    <h3>Department wise employees and JOB OPENINGS</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="departmentgroupedChart"></canvas>
+                    </div>
+
+                </div> 
+
+                {{ empOpeningsTotal|json_script:"emp-openings-total" }}                          
+  
+                <div class="chart-card">
+
+                    <h3>EMPLOYEE SKILL DISTRIBUTION</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="skillsChart"></canvas>
+                    </div>
+
+                </div> 
+                {{ empSkillLabels|json_script:"emp-skill-labels" }} 
+                {{ empSkillTotal|json_script:"emp-skill-totals" }}                                                  
+                            
+                <div class="chart-card">
+
+                    <h3>No of EMP joining Northwind over the years</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="empJoiningChart"></canvas>
+                    </div>
+
+                </div> 
+                {{ empJoiningLabels|json_script:"emp-joining-labels" }} 
+                {{ empJoiningTotal|json_script:"emp-joining-totals" }}               
+
+                <div class="chart-card">
+
+                    <h3>ACTIVE NON ACTIVE EMPLOYEES DEPT WISE</h3>
+
+                    <div class="chart-wrapper">
+                        <canvas id="deptStatusChart"></canvas>
+                    </div>
+
+                </div> 
+                {{ deptStatusLabels|json_script:"dept-status-labels" }} 
+                {{ deptActive|json_script:"dept-active-totals" }}
+                {{ deptNonActive|json_script:"dept-nonactive-totals" }}     
+
+
+            </div>
+
+        </section>
+    {% endif %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7" defer></script>
+
+    <script src="{% static 'orgview/js/script.js' %}" defer></script>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modalContainer" id="modalContainer">
+
+            </div>
+            <div class="btn">
+                <button id="closeModal" class="closeModal">CLOSE</button>
+            </div>
+        </div>
+    </div>      
+
+
+     
+</main>
+
+
+
+
+
+{% endblock %}
+
+<script src="{% static 'orgview/js/script.js' %}" defer></script>

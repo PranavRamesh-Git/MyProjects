@@ -1,0 +1,41 @@
+{% extends "orgview/base.html" %}
+{% load static %}
+{% block content %}
+<main>
+    <div class="form-container">
+
+        <h2>CREATE NEW JOB OPENING</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+
+            <div class="form-actions">
+                <button type="submit">CREATE</button>
+                <a href="{% url 'openPositions_page'  %}">CANCEL</a>
+
+            </div>
+
+        </form>
+
+
+
+
+    </div>
+
+
+
+
+
+</main>
+
+<script
+    src="{% static 'orgview/js/list_field.js' %}"
+    defer>
+</script>
+
+
+
+{% endblock %}

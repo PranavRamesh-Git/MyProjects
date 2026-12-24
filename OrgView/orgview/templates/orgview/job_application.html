@@ -1,0 +1,71 @@
+{% extends "orgview/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>{{ job.title }} - Application</h2>
+    <p>{{ job.department.name }} | {{ job.location.city }}</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <h3>PERSONAL INFORMATION</h3>
+        {{ form.as_p }}
+
+        <h3>EDUCATIONAL QUALIFICATIONS</h3>
+
+        {{ educationFormset.management_form }}
+        {{ educationFormset.non_form_errors }}
+
+        <div id="education-container">
+            {% for education in educationFormset %}
+                <div class="education-card">
+                    {{ education.as_p }}
+                    <button type="button" class="remove-form">REMOVE</button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" id="add-education">+ ADD EDUCATION</button>
+
+        <h3>WORK EXPERIENCE</h3>
+
+        {{ workFormset.management_form }}
+        {{ workFormset.non_form_errors }}
+
+        <div id="work-container">
+            {% for work in workFormset %}
+                <div class="work-card">
+                    {{ work.as_p }}
+                    <button type="button" class="remove-form">REMOVE</button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" id="add-work">+ ADD WORK EXPERIENCE</button>
+
+        <div class="form-actions">
+            <button type="submit">SUBMIT APPLICATION</button>
+        </div>
+
+    </form>
+
+</div>
+<template id="education-template">
+    <div class="education-card">
+        {{ educationFormset.empty_form.as_p }}
+    </div>
+</template>
+
+<template id="work-template">
+    <div class="work-card">
+        {{ workFormset.empty_form.as_p }}
+    </div>
+</template>
+
+<script src="{% static 'orgview/js/application_form.js' %}" defer></script>
+
+{% endblock %}

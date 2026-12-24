@@ -1,0 +1,32 @@
+{% extends "orgview/base.html" %}
+{% block content %}
+<main>
+    <div class="form-container">
+
+
+        <h2>DELETE JOB OPENING</h2>
+        <h3>JOB ID: {{ job.id }} JOB TITLE : {{ job.title }}</h3>
+
+        <p>ARE YOU SURE YOU WANT TO DELETE THIS JOB POST, THIS ACTION CANNOT BE UNDONE</p>
+
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit">CONFIRM</button>
+                <a href="{% url 'openPositions_page'  %}">CANCEL</a>
+
+            </div>
+
+        </form>
+
+
+    </div>
+
+
+
+
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORTHWIND | orgview</title>
+    <link rel="stylesheet" href="{% static 'orgview/css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4" defer></script>
+    <script src="{% static 'orgview/js/main.js' %}" defer></script>
+</head>
+<body>
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {{ message.tags }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}    
+    {% block content %}
+
+
+    {% endblock %}
+    <footer>&copy; Northwind MANAGEMENT 2026.  All rights reserved.</footer>    
+</body>
+</html>

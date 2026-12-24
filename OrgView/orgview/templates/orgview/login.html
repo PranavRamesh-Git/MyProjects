@@ -1,0 +1,25 @@
+{% extends "orgview/base.html" %}
+
+{% block content %}
+
+<div class="login-container">
+
+    <h1>NORTHWIND</h1>
+
+    <h2>Employee Portal Login</h2>
+
+    <form method="post" action="{% url 'login' %}">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit">LOGIN</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

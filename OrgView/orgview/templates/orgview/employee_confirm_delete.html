@@ -1,0 +1,44 @@
+{% extends "orgview/base.html" %}
+
+{% block content %}
+
+<main>
+
+    <div class="form-container">
+
+        <h2>DELETE EMPLOYEE</h2>
+
+        <p>
+            Are you sure you want to delete
+            {{ employee.name }}?
+        </p>
+
+        <p>
+            Employee Code: {{ employee.employee_code }}
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-actions">
+
+                <button type="submit" class="delete-profile">
+                    CONFIRM DELETE
+                </button>
+
+                <a href="{% url 'emp_page' %}">
+                    CANCEL
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+{% endblock %}

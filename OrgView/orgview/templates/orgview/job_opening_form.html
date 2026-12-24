@@ -1,0 +1,38 @@
+{% extends "orgview/base.html" %}
+{% block content %}
+<main>
+    <div class="form-container">
+
+        <h2>EDIT JOB OPENING</h2>
+        <h3>JOB ID: {{ job.id }} JOB TITLE : {{ job.title }}</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+
+            <div class="form-actions">
+                <button type="submit">SAVE CHANGES</button>
+                <a href="{% url 'openPositions_page'  %}">CANCEL</a>
+
+            </div>
+
+        </form>
+
+
+
+
+    </div>
+
+
+
+
+
+</main>
+
+
+
+
+
+{% endblock %}

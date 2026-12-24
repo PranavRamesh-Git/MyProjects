@@ -1,0 +1,35 @@
+{% extends "orgview/base.html" %}
+
+{% block content %}
+
+<main>
+    <h2>{{ job.title }} - RESPONSES</h2>
+    <p>TOTAL RESPONSES: {{ total }}</p>
+
+    <a href="{% url 'jobResponses_page' %}">BACK TO FOLDERS</a>
+
+    <div class="responses-container">
+        {% for response in responses %}
+            <div class="response-card">
+
+                <h3>{{ response.candidate.name }}</h3>
+                <p>EMAIL: {{ response.candidate.email }}</p>
+                <p>PHONE: {{ response.candidate.phone }}</p>
+                <p>COMPANY: {{ response.candidate.current_company }}</p>
+                <p>EXPERIENCE: {{ response.candidate.experience }} years</p>
+                <p>RESUME: {{ response.resume_original_name }}</p>
+
+                <a href="{% url 'download_resume' response.id %}" class="download-resume">
+                    DOWNLOAD RESUME
+                </a>
+                <p>SUBMITTED: {{ response.submitted_at|date:"d M Y" }}</p>
+
+            </div>
+        {% empty %}
+            <p>No responses received yet.</p>
+        {% endfor %}
+    </div>
+
+</main>
+
+{% endblock %}
