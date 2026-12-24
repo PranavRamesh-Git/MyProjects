@@ -83,8 +83,8 @@ Additional libraries	Requests, urllib3, CSV, JSON
 - Bulk delete selected recipes.
 
 --PROJECT STRUCTURE
-'''
 
+```text
 ├── static
 │   ├── css
 │   │   └── style.css
@@ -110,5 +110,4 @@ Additional libraries	Requests, urllib3, CSV, JSON
 ├── recipe_schema.py
 ├── requirements.txt
 └── tree.txt
-
-'''
+```
