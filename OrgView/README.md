@@ -205,4 +205,48 @@ python -m pytest --cov=orgview --cov-report=term-missing
 
 Authorization tests are intended to be run against the corresponding protected views once their access-control policies are in place. Django tests isolate the SQL test database; external services must be mocked or separately configured for testing.
 
+## SCREENSHOTS OF THE WORKING APPLICATION
+
+<img width="2496" height="1089" alt="image" src="https://github.com/user-attachments/assets/7d5612f8-91ab-45b6-a458-bd354b4b58c0" />
+
+
+<img width="2940" height="1912" alt="image" src="https://github.com/user-attachments/assets/014113f6-65f8-48da-90e6-f07988cadd33" />
+
+
+<img width="1108" height="944" alt="image" src="https://github.com/user-attachments/assets/37e47b11-8ac4-41fe-a2e1-f82fe653ee06" />
+
+
+<img width="2940" height="1912" alt="image" src="https://github.com/user-attachments/assets/c7f38c64-c6a3-4f25-89f9-aaf66f8f2b47" />
+
+
+<img width="1062" height="1590" alt="image" src="https://github.com/user-attachments/assets/93717ebb-0ab1-40d8-979b-718b491a0835" />
+
+
+<img width="2940" height="1912" alt="image" src="https://github.com/user-attachments/assets/0e5bc2c1-9ec8-4900-8c27-6ae746e1b0f4" />
+
+
+<img width="2198" height="1638" alt="image" src="https://github.com/user-attachments/assets/2fbc4238-0c7a-4dd1-b3b2-97b097b2bf53" />
+
+
+<img width="2940" height="1912" alt="image" src="https://github.com/user-attachments/assets/560d7147-1602-4d07-a524-d1b5ee58d4ef" />
+
+
+<img width="1970" height="1682" alt="image" src="https://github.com/user-attachments/assets/f24171ca-446b-4c54-b44a-9fe77d66d24e" />
+
+
+<img width="1899" height="1657" alt="image" src="https://github.com/user-attachments/assets/8840951c-36c3-4f05-9e86-2ad5a45df098" />
+
+
+<img width="684" height="1510" alt="image" src="https://github.com/user-attachments/assets/5e0f297b-cf52-483d-92ce-5b42fdc96d1f" />
+
+
+<img width="993" height="1622" alt="image" src="https://github.com/user-attachments/assets/b4717105-6dd5-4d5b-95b6-f63826b45e9a" />
+
+
+<img width="989" height="1700" alt="image" src="https://github.com/user-attachments/assets/66c26d1a-a65b-4979-bf43-71645165e6d1" />
+
+
+
+
+
 
