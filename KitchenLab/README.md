@@ -111,3 +111,58 @@ Additional libraries	Requests, urllib3, CSV, JSON
 ├── requirements.txt
 └── tree.txt
 ```
+## SCREENSHOTS OF WORKING APPLICATION
+
+<img width="1001" height="1218" alt="image" src="https://github.com/user-attachments/assets/f69eb7c2-0fa5-421b-9e8f-5cbaf889d15f" />
+
+
+<img width="859" height="710" alt="image" src="https://github.com/user-attachments/assets/bb3cb27d-fc61-434a-8d0b-e65ffa6b510b" />
+
+
+<img width="998" height="1575" alt="image" src="https://github.com/user-attachments/assets/a3385cb4-98cf-4438-b5ce-8095938bb451" />
+
+
+<img width="1019" height="1136" alt="image" src="https://github.com/user-attachments/assets/c1dc269a-5b67-4ad8-8c4a-2002a783ae5b" />
+
+
+<img width="943" height="784" alt="image" src="https://github.com/user-attachments/assets/937e7b91-5635-4dab-bca0-78eec2745fe7" />
+
+
+<img width="1737" height="1301" alt="image" src="https://github.com/user-attachments/assets/5e73e1f7-ecbb-42ed-87d9-61828f972174" />
+
+
+<img width="2862" height="1529" alt="image" src="https://github.com/user-attachments/assets/96f87e05-351d-4c49-a879-9d34476b638d" />
+
+
+<img width="1615" height="1119" alt="image" src="https://github.com/user-attachments/assets/06d42910-9606-4210-837e-12a06527e652" />
+
+
+<img width="1676" height="979" alt="image" src="https://github.com/user-attachments/assets/7b0fae9f-6230-4504-8625-a467662e0160" />
+
+
+<img width="2787" height="1524" alt="image" src="https://github.com/user-attachments/assets/6a671878-555b-4705-b863-9dcc76741c38" />
+
+
+<img width="2306" height="1579" alt="image" src="https://github.com/user-attachments/assets/39729f91-eb10-49d5-b6ab-7194ecb5c704" />
+
+
+
+<img width="1877" height="1584" alt="image" src="https://github.com/user-attachments/assets/d7e21b66-6b7b-40c4-a132-9baebbcb2b86" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
