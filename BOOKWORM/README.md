@@ -178,3 +178,29 @@ Engineering Concepts Demonstrated
 - Rate limiting and application logging
 - Unit testing, mocking and integration testing
 - Multi-stage Docker builds, service discovery and persistent database storage
+
+## SCREENSHOTS OF APPLICATION
+
+<img width="2940" height="1758" alt="image" src="https://github.com/user-attachments/assets/19b935f4-ec67-4b16-b710-d590b0f22546" />
+
+
+<img width="2941" height="1391" alt="image" src="https://github.com/user-attachments/assets/977d23fa-a878-4561-a1bb-e02dad4ba345" />
+
+
+<img width="2940" height="1759" alt="image" src="https://github.com/user-attachments/assets/0a3f5b05-5f40-44a4-bd25-684f0d74a389" />
+
+
+<img width="2821" height="1576" alt="image" src="https://github.com/user-attachments/assets/286fb7ac-efd3-4490-8cd6-e664e557552b" />
+
+
+<img width="2521" height="1398" alt="image" src="https://github.com/user-attachments/assets/eeb0bae6-58b6-4a44-bfba-98465fd372e7" />
+
+
+<img width="2940" height="1763" alt="image" src="https://github.com/user-attachments/assets/fce22c42-aee5-4205-8618-f7b2352a035d" />
+
+
+<img width="1821" height="679" alt="image" src="https://github.com/user-attachments/assets/c524bdd6-7ec4-4a3b-a793-ca6c8ef9dd13" />
+
+
+<img width="2086" height="1056" alt="image" src="https://github.com/user-attachments/assets/821c7142-d99b-4380-a9b5-3658f62230ac" />
+
