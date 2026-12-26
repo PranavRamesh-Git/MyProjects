@@ -98,12 +98,36 @@ Parameterized queries
 
 File upload validation and storage
 
-
-
-
-
 Server-side pagination, filtering, and search
 
 JSON responses and AJAX-based data retrieval
 
 Environment-based application configuration
+
+## SCREENSHOTS OF THE APPLICATION
+
+<img width="2940" height="1756" alt="image" src="https://github.com/user-attachments/assets/f3158282-5c57-42aa-b2c1-55d2f42bb3f3" />
+
+
+<img width="2940" height="1758" alt="image" src="https://github.com/user-attachments/assets/b5e5ad68-903c-463e-b920-49f70f6d27c5" />
+
+
+<img width="2869" height="1093" alt="image" src="https://github.com/user-attachments/assets/3b809815-6ce5-43a4-9ad4-1e493fe158ba" />
+
+
+<img width="2941" height="1764" alt="image" src="https://github.com/user-attachments/assets/f7cbfebf-451c-4367-9920-c9c01d9a9195" />
+
+
+<img width="2940" height="1664" alt="image" src="https://github.com/user-attachments/assets/8cb13bb8-a03a-4fbe-b126-d3fe5e0896b7" />
+
+
+<img width="2940" height="1770" alt="image" src="https://github.com/user-attachments/assets/a9a225a8-15e1-4b30-ac79-8af620ea466f" />
+
+
+<img width="1893" height="1381" alt="image" src="https://github.com/user-attachments/assets/a7f1e716-77ee-4775-8cd6-afcff514f6ee" />
+
+
+<img width="2940" height="1751" alt="image" src="https://github.com/user-attachments/assets/f334bc5a-4411-43de-81e9-8404c1eceb10" />
+
+
+<img width="2940" height="1668" alt="image" src="https://github.com/user-attachments/assets/ea651b98-4275-433e-b469-eb6d1afdae23" />
